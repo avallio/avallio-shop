@@ -1,0 +1,30 @@
+{$SCHEME}://{$STORE_HOST} {
+	encode zstd gzip
+	reverse_proxy {
+		dynamic a {
+			name storefront
+			port 8000
+			refresh 5s
+		}
+	}
+}
+
+{$SCHEME}://{$API_HOST} {
+	encode zstd gzip
+	reverse_proxy {
+		dynamic a {
+			name medusa-server
+			port 9000
+			refresh 5s
+		}
+	}
+}
+
+{$SCHEME}://{$FILES_HOST} {
+	@leitura method GET HEAD
+	handle @leitura {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy seaweedfs:8333
+	}
+	respond 405
+}
