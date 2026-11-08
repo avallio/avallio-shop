@@ -28,12 +28,15 @@ async function getRegionMap(cacheId: string) {
     regionMapUpdated < Date.now() - 3600 * 1000
   ) {
     try {
-      // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 2500)
+
       const response = await fetch(`${BACKEND_URL}/store/regions`, {
         method: "GET",
         headers: {
-          "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+          "x-publishable-api-key": PUBLISHABLE_API_KEY || "",
         },
+        signal: controller.signal,
         next: {
           revalidate: 3600,
           tags: [`regions-${cacheId}`],
@@ -41,12 +44,13 @@ async function getRegionMap(cacheId: string) {
         cache: "force-cache",
       })
 
+      clearTimeout(timeoutId)
+
       if (response.ok) {
         const json = await response.json()
         const { regions } = json
 
         if (regions?.length) {
-          // Create a map of country codes to regions.
           regions.forEach((region: HttpTypes.StoreRegion) => {
             region.countries?.forEach((c) => {
               regionMapCache.regionMap.set(c.iso_2 ?? "", region)
@@ -57,18 +61,14 @@ async function getRegionMap(cacheId: string) {
         }
       }
     } catch (e) {
-      // Fail gracefully if backend is temporarily starting or offline
-      console.warn("Middleware: unable to reach Medusa backend at", BACKEND_URL)
+      // Graceful fallback: prevent 504 timeout when Medusa backend is cold or initializing
+      console.warn("Middleware: backend unreachable or timed out, using fallback region")
     }
   }
 
   return regionMapCache.regionMap
 }
 
-/**
- * Resolves the country code from the URL, falling back to the store default.
- * Not IP-based, so crawlers and AI agents get a stable redirect.
- */
 async function getCountryCode(
   request: NextRequest,
   regionMap: Map<string, HttpTypes.StoreRegion | number>
@@ -88,9 +88,6 @@ async function getCountryCode(
   return countryCode
 }
 
-/**
- * Middleware to handle region selection and onboarding status.
- */
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.includes(".")) {
     return NextResponse.next()
@@ -102,7 +99,6 @@ export async function middleware(request: NextRequest) {
   const regionMap = await getRegionMap(cacheId)
   const countryCode = await getCountryCode(request, regionMap)
 
-  // if the country code is available, use it, otherwise use the default region
   const country = countryCode || DEFAULT_REGION
   const [, firstPathSegment, secondPathSegment] = request.nextUrl.pathname
     .split("/")
@@ -114,13 +110,11 @@ export async function middleware(request: NextRequest) {
     getLocaleFromBackendCode(request.cookies.get("_medusa_locale")?.value) ||
     getDefaultLocale(country)
 
-  // Serve the default region at "/" instead of redirecting, so agents and
-  // crawlers get the storefront content directly from the root URL.
   if (urlLocale || request.nextUrl.pathname === "/") {
     const response = urlLocale
       ? NextResponse.next()
       : NextResponse.rewrite(new URL(`/${country}/${locale}`, request.url))
-    // Server redirects and uncached requests read the language from this cookie.
+
     if (request.cookies.get("_medusa_locale")?.value !== BACKEND_LOCALES[locale]) {
       response.cookies.set("_medusa_locale", BACKEND_LOCALES[locale], {
         maxAge: 60 * 60 * 24 * 365,
@@ -135,7 +129,6 @@ export async function middleware(request: NextRequest) {
     return response
   }
 
-  // if the url doesn't have the country, redirect to it
   const redirectPath = urlHasCountry
     ? request.nextUrl.pathname.slice(country.length + 1)
     : request.nextUrl.pathname
