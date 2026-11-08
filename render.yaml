@@ -4,9 +4,22 @@ services:
     runtime: docker
     dockerfilePath: ./infra/docker/backend.Dockerfile
     dockerContext: .
-    plan: standard
+    plan: free
+    region: oregon
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
         value: "9000"
+      - key: STORE_CORS
+        value: "https://avallio.com,https://www.avallio.com"
+      - key: ADMIN_CORS
+        value: "https://avallio.com,https://admin.avallio.com"
+      - key: AUTH_CORS
+        value: "https://avallio.com,https://www.avallio.com"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
