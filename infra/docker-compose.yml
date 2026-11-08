@@ -4,6 +4,8 @@ x-medusa: &medusa
   build:
     context: ..
     dockerfile: infra/docker/backend.Dockerfile
+    args:
+      VITE_STOREFRONT_URL: ${SCHEME}://${STORE_HOST}
   image: avallio-shop/backend:local
   environment: &medusa-env
     NODE_ENV: production

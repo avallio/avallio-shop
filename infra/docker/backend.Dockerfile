@@ -4,6 +4,7 @@ WORKDIR /app
 COPY . .
 
 RUN npm ci --workspace @avallio/backend --include-workspace-root
+ARG VITE_STOREFRONT_URL
 RUN cd apps/backend && npx medusa build
 
 ENV NODE_ENV=production

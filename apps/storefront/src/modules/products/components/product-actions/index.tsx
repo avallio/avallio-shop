@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
@@ -37,6 +38,7 @@ export default function ProductActions({
   product,
   disabled,
 }: ProductActionsProps) {
+  const t = useT()
   const router = useRouter()
   const pathname = usePathname()
   const [options, setOptions] = useState<Record<string, string | undefined>>(
@@ -46,6 +48,7 @@ export default function ProductActions({
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
   const countryCode = useParams().countryCode as string
+  const locale = useParams().locale as string
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -139,14 +142,14 @@ export default function ProductActions({
             href="/"
             className="hover:text-ui-fg-base transition-colors"
           >
-            Home
+            {t("Home")}
           </LocalizedClientLink>
           <span>&gt;</span>
           <LocalizedClientLink
             href="/store"
             className="hover:text-ui-fg-base transition-colors"
           >
-            Products
+            {t("Products")}
           </LocalizedClientLink>
           {product.collection && (
             <>
@@ -181,7 +184,7 @@ export default function ProductActions({
         {/* Formulário de compra com Opções, Quantidade e Botão */}
         <form
           method="post"
-          action={`/${countryCode}/cart/add`}
+          action={`/${countryCode}/${locale}/cart/add`}
           onSubmit={handleSubmit}
           className="flex flex-col gap-y-4 pt-1"
           {...{
@@ -220,7 +223,7 @@ export default function ProductActions({
           {/* 4. Quantidade com bordas com o mesmo arredondamento dos botões (rounded-rounded) */}
           <div className="flex flex-col gap-y-2 pt-1">
             <label className="text-sm font-medium text-ui-fg-base">
-              Quantity
+              {t("Quantity")}
             </label>
             <div className="inline-flex items-center border border-ui-border-base rounded-rounded bg-ui-bg-subtle p-1 w-fit shadow-xs">
               <button
@@ -228,7 +231,7 @@ export default function ProductActions({
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 disabled={quantity <= 1 || isAdding}
                 className="w-8 h-8 flex items-center justify-center rounded-rounded hover:bg-white text-ui-fg-base font-semibold disabled:opacity-30 transition-colors"
-                aria-label="Diminuir quantidade"
+                aria-label={t("Decrease quantity")}
               >
                 &#8722;
               </button>
@@ -240,7 +243,7 @@ export default function ProductActions({
                 onClick={() => setQuantity((q) => q + 1)}
                 disabled={isAdding}
                 className="w-8 h-8 flex items-center justify-center rounded-rounded hover:bg-white text-ui-fg-base font-semibold transition-colors"
-                aria-label="Aumentar quantidade"
+                aria-label={t("Increase quantity")}
               >
                 &#43;
               </button>
@@ -263,10 +266,10 @@ export default function ProductActions({
             data-testid="add-product-button"
           >
             {!selectedVariant
-              ? "Select variant"
+              ? t("Select variant")
               : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to Cart"}
+              ? t("Out of stock")
+              : t("Add to Cart")}
           </Button>
         </form>
 
@@ -274,7 +277,7 @@ export default function ProductActions({
         {product.description && (
           <div className="pt-3 border-t border-ui-border-base">
             <h3 className="text-sm font-semibold text-ui-fg-base mb-2">
-              Description
+              {t("Description")}
             </h3>
             <p
               className="text-sm text-ui-fg-subtle leading-relaxed whitespace-pre-line"

@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import { MagnifyingGlass } from "@medusajs/icons"
 import Link from "next/link"
 import { useParams } from "next/navigation"
@@ -24,6 +25,7 @@ const HITS_PER_PAGE = 12
 const DEBOUNCE_MS = 250
 
 const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
+  const t = useT()
   const timer = useRef<number | undefined>(undefined)
 
   const queryHook = useCallback(
@@ -58,8 +60,8 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             setInputValue(event.target.value)
             refine(event.target.value)
           }}
-          placeholder="Search products"
-          aria-label="Search products"
+          placeholder={t("Search products")}
+          aria-label={t("Search products")}
           autoFocus
           className="txt-medium w-full bg-transparent py-4 text-ui-fg-base outline-none placeholder:text-ui-fg-muted"
           data-testid="search-input"
@@ -72,14 +74,14 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             className="px-4 py-6 text-center text-ui-fg-muted"
             data-testid="search-empty"
           >
-            Start typing to search for products.
+            {t("Start typing to search for products.")}
           </Text>
         ) : status === "error" ? (
           <Text
             className="px-4 py-6 text-center text-ui-fg-error"
             data-testid="search-error"
           >
-            Couldn&apos;t search products
+            {t("Couldn't search products")}
             {error?.message ? `: ${error.message}` : "."}
           </Text>
         ) : !isSettled ? (
@@ -87,7 +89,7 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             className="px-4 py-6 text-center text-ui-fg-muted"
             data-testid="search-loading"
           >
-            Searching&hellip;
+            {t("Searching…")}
           </Text>
         ) : hasResults ? (
           <ul className="py-2" data-testid="search-results">
@@ -100,14 +102,14 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             className="px-4 py-6 text-center text-ui-fg-muted"
             data-testid="search-loading"
           >
-            Searching&hellip;
+            {t("Searching…")}
           </Text>
         ) : (
           <Text
             className="px-4 py-6 text-center text-ui-fg-subtle"
             data-testid="search-no-results"
           >
-            No products found for &quot;{query}&quot;
+            {t("No products found for \"")}{query}&quot;
           </Text>
         )}
       </div>
@@ -116,19 +118,23 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
 }
 
 const Search = () => {
+  const t = useT()
   const { state: isOpen, open, close } = useToggleState()
-  const { countryCode } = useParams<{ countryCode: string }>()
+  const { countryCode, locale } = useParams<{
+    countryCode: string
+    locale: string
+  }>()
 
   return (
     <>
       {/* A real link so search works without JavaScript; with JS it opens the drawer instead. */}
       <Link
-        href={`/${countryCode}/search`}
+        href={`/${countryCode}/${locale}/search`}
         onClick={(event) => {
           event.preventDefault()
           open()
         }}
-        aria-label="Search products"
+        aria-label={t("Search products")}
         className="flex items-center hover:text-ui-fg-base"
         data-testid="nav-search-button"
       >

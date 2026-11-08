@@ -4,6 +4,11 @@ import "styles/globals.css"
 
 export const metadata: Metadata = {
   metadataBase: new URL(getBaseURL()),
+  title: {
+    default: "Avallio Shop",
+    template: "%s | Avallio Shop",
+  },
+  description: "Avallio Shop - Loja Virtual",
 }
 
 export default function RootLayout(props: { children: React.ReactNode }) {

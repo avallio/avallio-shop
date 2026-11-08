@@ -2,7 +2,7 @@ import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
 // Defaults to standard port for Medusa server
-let MEDUSA_BACKEND_URL = "http://localhost:9000"
+let MEDUSA_BACKEND_URL = "http://127.0.0.1:9000"
 
 if (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL) {
   MEDUSA_BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
@@ -35,5 +35,23 @@ sdk.client.fetch = async <T>(
     ...init,
     headers: newHeaders,
   }
-  return originalFetch(input, init)
+
+  let lastError: unknown
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await originalFetch(input, init)
+    } catch (err: any) {
+      lastError = err
+      const isConnRefused =
+        err?.message?.includes("fetch failed") ||
+        err?.code === "ECONNREFUSED" ||
+        err?.cause?.code === "ECONNREFUSED"
+      if (isConnRefused && attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)))
+        continue
+      }
+      throw err
+    }
+  }
+  throw lastError
 }

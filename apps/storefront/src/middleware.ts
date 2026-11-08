@@ -1,9 +1,15 @@
 import { HttpTypes } from "@medusajs/types"
 import { NextRequest, NextResponse } from "next/server"
+import {
+  BACKEND_LOCALES,
+  getDefaultLocale,
+  getLocaleFromBackendCode,
+  isLocale,
+} from "@lib/i18n/config"
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
-const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "dk"
+const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "br"
 
 const regionMapCache = {
   regionMap: new Map<string, HttpTypes.StoreRegion>(),
@@ -98,15 +104,29 @@ export async function middleware(request: NextRequest) {
 
   // if the country code is available, use it, otherwise use the default region
   const country = countryCode || DEFAULT_REGION
-  const firstPathSegment = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
+  const [, firstPathSegment, secondPathSegment] = request.nextUrl.pathname
+    .split("/")
+    .map((segment) => segment.toLowerCase())
   const urlHasCountry = firstPathSegment === country.toLowerCase()
+  const urlLocale = urlHasCountry && isLocale(secondPathSegment) ? secondPathSegment : null
+  const locale =
+    urlLocale ||
+    getLocaleFromBackendCode(request.cookies.get("_medusa_locale")?.value) ||
+    getDefaultLocale(country)
 
   // Serve the default region at "/" instead of redirecting, so agents and
   // crawlers get the storefront content directly from the root URL.
-  if (urlHasCountry || request.nextUrl.pathname === "/") {
-    const response = urlHasCountry
+  if (urlLocale || request.nextUrl.pathname === "/") {
+    const response = urlLocale
       ? NextResponse.next()
-      : NextResponse.rewrite(new URL(`/${country}`, request.url))
+      : NextResponse.rewrite(new URL(`/${country}/${locale}`, request.url))
+    // Server redirects and uncached requests read the language from this cookie.
+    if (request.cookies.get("_medusa_locale")?.value !== BACKEND_LOCALES[locale]) {
+      response.cookies.set("_medusa_locale", BACKEND_LOCALES[locale], {
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "strict",
+      })
+    }
     if (!cacheIdCookie) {
       response.cookies.set("_medusa_cache_id", cacheId, {
         maxAge: 60 * 60 * 24,
@@ -116,10 +136,11 @@ export async function middleware(request: NextRequest) {
   }
 
   // if the url doesn't have the country, redirect to it
-  const redirectPath =
-    request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname
+  const redirectPath = urlHasCountry
+    ? request.nextUrl.pathname.slice(country.length + 1)
+    : request.nextUrl.pathname
   const queryString = request.nextUrl.search || ""
-  const redirectUrl = `${request.nextUrl.origin}/${country}${redirectPath}${queryString}`
+  const redirectUrl = `${request.nextUrl.origin}/${country}/${locale}${redirectPath}${queryString}`
 
   return NextResponse.redirect(redirectUrl, 307)
 }

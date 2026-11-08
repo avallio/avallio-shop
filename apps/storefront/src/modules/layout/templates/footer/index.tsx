@@ -1,3 +1,4 @@
+import { getT } from "@lib/i18n/server"
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
 import { Text, clx } from "@modules/common/components/ui";
@@ -5,6 +6,7 @@ import { Text, clx } from "@modules/common/components/ui";
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 
 export default async function Footer() {
+  const t = getT()
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
@@ -29,7 +31,7 @@ export default async function Footer() {
             {productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
+                  {t("Categories")}
                 </span>
                 <ul
                   className="grid grid-cols-1 gap-2"
@@ -87,7 +89,7 @@ export default async function Footer() {
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
+                  {t("Collections")}
                 </span>
                 <ul
                   className={clx(
@@ -112,7 +114,7 @@ export default async function Footer() {
             )}
             <div className="flex flex-col gap-y-2">
               <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
+                {t("Customer service")}
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
                 <li>
@@ -120,7 +122,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/shipping"
                   >
-                    Shipping information
+                    {t("Shipping information")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -128,7 +130,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/returns"
                   >
-                    Return policy
+                    {t("Return policy")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -136,7 +138,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/terms"
                   >
-                    Terms of service
+                    {t("Terms of service")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -144,7 +146,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/privacy"
                   >
-                    Privacy policy
+                    {t("Privacy policy")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -152,7 +154,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/contact"
                   >
-                    Contact
+                    {t("Contact")}
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -160,7 +162,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/search"
                   >
-                    Search
+                    {t("Search")}
                   </LocalizedClientLink>
                 </li>
               </ul>
@@ -169,7 +171,7 @@ export default async function Footer() {
         </div>
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} Avallio Shop. All rights reserved.
+            © {new Date().getFullYear()}{" "}{t("Avallio Shop. All rights reserved.")}
           </Text>
         </div>
       </div>

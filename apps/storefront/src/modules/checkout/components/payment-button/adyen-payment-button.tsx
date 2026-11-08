@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import "@adyen/adyen-web/styles/adyen.css"
 
 import type {
@@ -34,6 +35,7 @@ const AdyenPaymentButton = ({
   notReady,
   "data-testid": dataTestId,
 }: AdyenPaymentButtonProps) => {
+  const t = useT()
   const containerRef = useRef<HTMLDivElement>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const { countryCode } = useParams()
@@ -144,7 +146,7 @@ const AdyenPaymentButton = ({
   if (notReady) {
     return (
       <Button disabled size="large" data-testid={dataTestId}>
-        Place order
+        {t("Place order")}
       </Button>
     )
   }

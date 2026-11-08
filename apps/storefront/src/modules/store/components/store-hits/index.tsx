@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import type { Hit } from "instantsearch.js"
 import { useEffect, useRef } from "react"
 import { useHits, useInstantSearch } from "react-instantsearch"
@@ -26,6 +27,7 @@ type StoreHitsProps = {
 }
 
 const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
+  const t = useT()
   const { items } = useHits<ProductHit>()
   const { status, error, indexUiState } = useInstantSearch()
   const { isSearching, hasNoResultsYet } = useSearchSettled()
@@ -54,7 +56,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
         className="py-16 text-center text-ui-fg-error"
         data-testid="products-error"
       >
-        Couldn&apos;t load products
+        {t("Couldn't load products")}
         {error?.message ? `: ${error.message}` : "."}
       </Text>
     )
@@ -69,7 +71,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
           className="py-16 text-center text-ui-fg-subtle"
           data-testid="no-products"
         >
-          No products matched these filters.
+          {t("No products matched these filters.")}
         </Text>
       ) : (
         <ul

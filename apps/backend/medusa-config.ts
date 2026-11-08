@@ -69,5 +69,13 @@ module.exports = defineConfig({
       cookieSecret: process.env.COOKIE_SECRET,
     }
   },
-  modules: productionModules,
+  featureFlags: {
+    translation: true,
+  },
+  modules: [
+    { resolve: '@medusajs/medusa/translation' },
+    { resolve: './src/modules/checkout-settings' },
+    { resolve: './src/modules/thema' },
+    ...productionModules,
+  ],
 })

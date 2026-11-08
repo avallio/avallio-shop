@@ -1,4 +1,5 @@
 import { sdk } from "@lib/config"
+import { LOCALES } from "@lib/i18n/config"
 import { listRegions } from "@lib/data/regions"
 import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
 import type { MetadataRoute } from "next"
@@ -60,13 +61,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: item.updated_at ? new Date(item.updated_at) : undefined,
       }))
 
-  return listCountryCodes(regions).flatMap((countryCode) => {
-    const base = `${origin}/${countryCode}`
-    return [
-      ...STATIC_PATHS.map((path) => ({ url: `${base}${path}` })),
-      ...toEntries(base, "products", products),
-      ...toEntries(base, "categories", categories),
-      ...toEntries(base, "collections", collections),
-    ]
-  })
+  return listCountryCodes(regions).flatMap((countryCode) =>
+    LOCALES.flatMap((locale) => {
+      const base = `${origin}/${countryCode}/${locale}`
+      return [
+        ...STATIC_PATHS.map((path) => ({ url: `${base}${path}` })),
+        ...toEntries(base, "products", products),
+        ...toEntries(base, "categories", categories),
+        ...toEntries(base, "collections", collections),
+      ]
+    })
+  )
 }

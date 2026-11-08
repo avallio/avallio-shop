@@ -8,12 +8,14 @@ import {
   Transition,
 } from "@headlessui/react"
 import { Fragment, useEffect, useMemo, useState, useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { useParams, usePathname, useRouter } from "next/navigation"
 import ReactCountryFlag from "react-country-flag"
 
 import { StateType } from "@lib/hooks/use-toggle-state"
 import { updateLocale } from "@lib/data/locale-actions"
 import { Locale } from "@lib/data/locales"
+import { useLocale, useT } from "@lib/i18n/client"
+import { BACKEND_LOCALES, getLocaleFromBackendCode } from "@lib/i18n/config"
 
 type LanguageOption = {
   code: string
@@ -61,18 +63,15 @@ const getLocalizedLanguageName = (
   }
 }
 
-const DEFAULT_OPTION: LanguageOption = {
-  code: "",
-  name: "Default",
-  localizedName: "Default",
-  countryCode: "",
-}
-
 const LanguageSelect = ({
   toggleState,
   locales,
-  currentLocale,
 }: LanguageSelectProps) => {
+  const t = useT()
+  const urlLocale = useLocale()
+  const pathname = usePathname()
+  const { countryCode } = useParams()
+  const currentLocale = BACKEND_LOCALES[urlLocale]
   const [current, setCurrent] = useState<LanguageOption | undefined>(undefined)
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
@@ -80,35 +79,34 @@ const LanguageSelect = ({
   const { state, close } = toggleState
 
   const options = useMemo(() => {
-    const localeOptions = locales.map((locale) => ({
+    return locales.map((locale) => ({
       code: locale.code,
       name: locale.name,
       localizedName: getLocalizedLanguageName(
         locale.code,
         locale.name,
-        currentLocale ?? "en-US"
+        locale.code
       ),
       countryCode: getCountryCodeFromLocale(locale.code),
     }))
-    return [DEFAULT_OPTION, ...localeOptions]
-  }, [locales, currentLocale])
+  }, [locales])
 
   useEffect(() => {
-    if (currentLocale) {
-      const option = options.find(
-        (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
-      )
-      setCurrent(option ?? DEFAULT_OPTION)
-    } else {
-      setCurrent(DEFAULT_OPTION)
-    }
+    setCurrent(
+      options.find((o) => o.code.toLowerCase() === currentLocale.toLowerCase())
+    )
   }, [options, currentLocale])
 
   const handleChange = (option: LanguageOption) => {
     startTransition(async () => {
+      const nextLocale = getLocaleFromBackendCode(option.code)
       await updateLocale(option.code)
       close()
-      router.refresh()
+      // The path is /{countryCode}/{locale}/..., except for the root page.
+      const rest = pathname === "/" ? "" : pathname.split("/").slice(3).join("/")
+      router.push(
+        `/${countryCode}/${nextLocale}${rest && `/${rest}`}${window.location.search}`
+      )
     })
   }
 
@@ -117,18 +115,14 @@ const LanguageSelect = ({
       <Listbox
         as="span"
         onChange={handleChange}
-        defaultValue={
-          currentLocale
-            ? options.find(
-                (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
-              ) ?? DEFAULT_OPTION
-            : DEFAULT_OPTION
-        }
+        defaultValue={options.find(
+          (o) => o.code.toLowerCase() === currentLocale.toLowerCase()
+        )}
         disabled={isPending}
       >
         <ListboxButton className="py-1 w-full">
           <div className="txt-compact-small flex items-start gap-x-2">
-            <span>Language:</span>
+            <span>{t("Language:")}</span>
             {current && (
               <span className="txt-compact-small flex items-center gap-x-2">
                 {current.countryCode && (

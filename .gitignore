@@ -58,3 +58,5 @@ Thumbs.db
 # Infra
 infra/backups
 *.tsbuildinfo
+
+graphify-out/

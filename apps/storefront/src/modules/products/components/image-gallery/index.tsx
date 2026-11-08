@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import { HttpTypes } from "@medusajs/types"
 import Image from "next/image"
 import { useEffect, useState } from "react"
@@ -9,6 +10,7 @@ type ImageGalleryProps = {
 }
 
 const ImageGallery = ({ images }: ImageGalleryProps) => {
+  const t = useT()
   const [selectedIndex, setSelectedIndex] = useState(0)
 
   useEffect(() => {
@@ -18,7 +20,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
   if (!images || images.length === 0) {
     return (
       <div className="w-full aspect-[4/5] bg-ui-bg-subtle rounded-3xl flex items-center justify-center text-ui-fg-muted border border-ui-border-base">
-        <span>No image available</span>
+        <span>{t("No image available")}</span>
       </div>
     )
   }
@@ -34,7 +36,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
             src={currentImage.url}
             priority={true}
             className="object-cover object-center w-full h-full transition-all duration-300"
-            alt={`Product image ${selectedIndex + 1}`}
+            alt={`${t("Product image")} ${selectedIndex + 1}`}
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
           />
@@ -51,7 +53,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
                 )
               }
               className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-gray-800 shadow-md flex items-center justify-center backdrop-blur-xs transition-opacity opacity-0 group-hover:opacity-100"
-              aria-label="Previous image"
+              aria-label={t("Previous image")}
             >
               &#10094;
             </button>
@@ -63,7 +65,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
                 )
               }
               className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 hover:bg-white text-gray-800 shadow-md flex items-center justify-center backdrop-blur-xs transition-opacity opacity-0 group-hover:opacity-100"
-              aria-label="Next image"
+              aria-label={t("Next image")}
             >
               &#10095;
             </button>
@@ -89,7 +91,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
                 <Image
                   src={image.url}
                   className="object-cover object-center w-full h-full"
-                  alt={`Thumbnail ${index + 1}`}
+                  alt={`${t("Thumbnail")} ${index + 1}`}
                   fill
                   sizes="80px"
                 />

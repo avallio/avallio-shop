@@ -1,3 +1,6 @@
+"use client"
+
+import { useT } from "@lib/i18n/client"
 import { Disclosure } from "@headlessui/react"
 import { Badge, Button, clx } from "@modules/common/components/ui"
 import { useEffect } from "react"
@@ -26,6 +29,7 @@ const AccountInfo = ({
   children,
   'data-testid': dataTestid
 }: AccountInfoProps) => {
+  const t = useT()
   const { state, close, toggle } = useToggleState()
 
   const { pending } = useFormStatus()
@@ -63,7 +67,7 @@ const AccountInfo = ({
             data-testid="edit-button"
             data-active={state}
           >
-            {state ? "Cancel" : "Edit"}
+            {state ? t("Cancel") : t("Edit")}
           </Button>
         </div>
       </div>
@@ -82,7 +86,7 @@ const AccountInfo = ({
           data-testid="success-message"
         >
           <Badge className="p-2 my-4" color="green">
-            <span>{label} updated succesfully</span>
+            <span>{label}{" "}{t("updated succesfully")}</span>
           </Badge>
         </Disclosure.Panel>
       </Disclosure>
@@ -126,7 +130,7 @@ const AccountInfo = ({
                 type="submit"
                 data-testid="save-button"
               >
-                Save changes
+                {t("Save changes")}
               </Button>
             </div>
           </div>

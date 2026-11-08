@@ -1,3 +1,4 @@
+import { getT } from "@lib/i18n/server"
 import { Suspense } from "react"
 
 import { listLocales } from "@lib/data/locales"
@@ -10,6 +11,7 @@ import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
+  const t = getT()
   const [regions, locales, currentLocale] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
@@ -44,7 +46,7 @@ export default async function Nav() {
                 href="/account"
                 data-testid="nav-account-link"
               >
-                Account
+                {t("Account")}
               </LocalizedClientLink>
             </div>
             <Suspense
@@ -54,7 +56,7 @@ export default async function Nav() {
                   href="/cart"
                   data-testid="nav-cart-link"
                 >
-                  Cart (0)
+                  {t("Cart (0)")}
                 </LocalizedClientLink>
               }
             >

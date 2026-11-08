@@ -28,7 +28,7 @@ const nextConfig = {
         headers: [{ key: "Link", value: '</.well-known/ucp>; rel="ucp"' }],
       },
       {
-        source: "/:countryCode/products/:handle",
+        source: "/:countryCode/:locale/products/:handle",
         headers: [{ key: "Vary", value: "Accept" }],
       },
     ]
@@ -37,13 +37,13 @@ const nextConfig = {
     return {
       beforeFiles: [
         {
-          source: "/:countryCode/products/:handle([^/.]+).md",
-          destination: "/:countryCode/products/:handle/markdown",
+          source: "/:countryCode/:locale/products/:handle([^/.]+).md",
+          destination: "/:countryCode/:locale/products/:handle/markdown",
         },
         {
-          source: "/:countryCode/products/:handle([^/.]+)",
+          source: "/:countryCode/:locale/products/:handle([^/.]+)",
           has: [{ type: "header", key: "accept", value: ".*text/markdown.*" }],
-          destination: "/:countryCode/products/:handle/markdown",
+          destination: "/:countryCode/:locale/products/:handle/markdown",
         },
       ],
     }

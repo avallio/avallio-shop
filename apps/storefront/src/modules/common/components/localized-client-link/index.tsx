@@ -5,7 +5,7 @@ import { useParams } from "next/navigation"
 import React from "react"
 
 /**
- * Use this component to create a Next.js `<Link />` that persists the current country code in the url,
+ * Use this component to create a Next.js `<Link />` that persists the current country code and language in the url,
  * without having to explicitly pass it as a prop.
  */
 const LocalizedClientLink = ({
@@ -20,10 +20,10 @@ const LocalizedClientLink = ({
   passHref?: true
   [x: string]: unknown
 }) => {
-  const { countryCode } = useParams()
+  const { countryCode, locale } = useParams()
 
   return (
-    <Link href={`/${countryCode}${href}`} {...props}>
+    <Link href={`/${countryCode}/${locale}${href}`} {...props}>
       {children}
     </Link>
   )

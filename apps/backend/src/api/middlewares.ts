@@ -1,4 +1,14 @@
-import { configureStoreSearch, defineMiddlewares } from '@medusajs/framework/http'
+import {
+  configureStoreSearch,
+  defineMiddlewares,
+  validateAndTransformBody,
+} from '@medusajs/framework/http'
+import { PostCheckoutSettingsSchema } from './admin/checkout-2/settings/validators'
+import {
+  PostThemaContentSchema,
+  PostThemaSettingsSchema,
+  PostThemaThemeSchema,
+} from './admin/thema/validators'
 
 // The product index declares filterable `status` and `sales_channel_ids`, so
 // the route narrows it to published products in the key's sales channels.
@@ -14,6 +24,32 @@ export default defineMiddlewares({
           },
         }),
       ],
+    },
+    // Logos em data URL e backups inteiros passam do limite padrão de 100 KB.
+    // 5 MB é o mesmo teto de BACKUP_MAX_BYTES na tela de backup.
+    {
+      methods: ['POST'],
+      matcher: '/admin/checkout-2/settings',
+      bodyParser: { sizeLimit: '5mb' },
+      middlewares: [validateAndTransformBody(PostCheckoutSettingsSchema)],
+    },
+    // Módulo Thema.
+    {
+      methods: ['POST'],
+      matcher: '/admin/thema/themes',
+      middlewares: [validateAndTransformBody(PostThemaThemeSchema)],
+    },
+    // O conteúdo de um tema pode ter logos e CSS grandes. 5 MB é o mesmo teto do checkout.
+    {
+      methods: ['POST'],
+      matcher: '/admin/thema/themes/:id/content',
+      bodyParser: { sizeLimit: '5mb' },
+      middlewares: [validateAndTransformBody(PostThemaContentSchema)],
+    },
+    {
+      methods: ['POST'],
+      matcher: '/admin/thema/settings',
+      middlewares: [validateAndTransformBody(PostThemaSettingsSchema)],
     },
   ],
 })

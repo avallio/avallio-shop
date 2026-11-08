@@ -1,0 +1,413 @@
+import {
+  EllipsisHorizontal,
+  Photo,
+  Plus,
+  SquaresPlus,
+  Trash,
+} from "@medusajs/icons"
+import {
+  Badge,
+  Button,
+  Container,
+  DropdownMenu,
+  Heading,
+  IconButton,
+  Prompt,
+  Skeleton,
+  Text,
+  toast,
+} from "@medusajs/ui"
+import { useCallback, useEffect, useState } from "react"
+import { Link } from "react-router-dom"
+import {
+  errorText,
+  themaApi,
+  type CatalogItem,
+  type Overview,
+  type ThemeMeta,
+} from "../../lib/thema/api"
+import { formatWhen } from "../../lib/thema/format"
+import { AccessMenu } from "./access-menu"
+
+function useOverview() {
+  const [data, setData] = useState<Overview | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      setData(await themaApi.overview())
+      setError(null)
+    } catch (e) {
+      setError(errorText(e))
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  return { data, error, reload: load }
+}
+
+/** Menu "…" de um tema: Duplicar e, nos rascunhos, Excluir. */
+const ThemeMenu = ({
+  theme,
+  atLimit,
+  busy,
+  onDark,
+  onDuplicate,
+  onDelete,
+}: {
+  theme: ThemeMeta
+  atLimit: boolean
+  busy: boolean
+  /** Sobre o cartão escuro do tema publicado: o ícone precisa de cor clara. */
+  onDark?: boolean
+  onDuplicate: () => void
+  onDelete?: () => void
+}) => (
+  <DropdownMenu>
+    <DropdownMenu.Trigger asChild>
+      <IconButton
+        size="small"
+        variant="transparent"
+        isLoading={busy}
+        className={onDark ? "text-ui-contrast-fg-secondary hover:text-ui-contrast-fg-primary" : undefined}
+        aria-label={`Mais ações do tema ${theme.name}`}
+      >
+        <EllipsisHorizontal />
+      </IconButton>
+    </DropdownMenu.Trigger>
+    <DropdownMenu.Content align="end">
+      <DropdownMenu.Item
+        className="gap-x-2"
+        disabled={atLimit}
+        onClick={onDuplicate}
+      >
+        <SquaresPlus className="text-ui-fg-subtle" />
+        {atLimit ? "Duplicar (limite de temas atingido)" : "Duplicar"}
+      </DropdownMenu.Item>
+      {onDelete && (
+        <>
+          <DropdownMenu.Separator />
+          <DropdownMenu.Item className="text-ui-fg-error gap-x-2" onClick={onDelete}>
+            <Trash />
+            Excluir
+          </DropdownMenu.Item>
+        </>
+      )}
+    </DropdownMenu.Content>
+  </DropdownMenu>
+)
+
+const EditLink = ({ theme }: { theme: ThemeMeta }) => (
+  <Button size="small" variant="secondary" asChild>
+    <Link to={`/thema/temas/${theme.id}/editor`} aria-label={`Editar tema ${theme.name}`}>
+      Editar tema
+    </Link>
+  </Button>
+)
+
+const Thumb = ({ name }: { name: string }) => (
+  <div
+    role="img"
+    aria-label={`Pré-visualização do tema ${name} ainda não disponível`}
+    className="bg-ui-bg-component text-ui-fg-muted flex h-[84px] w-[126px] shrink-0 items-center justify-center rounded-lg"
+  >
+    <Photo />
+  </div>
+)
+
+export const ThemesView = () => {
+  const { data, error, reload } = useOverview()
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [publishing, setPublishing] = useState<ThemeMeta | null>(null)
+  const [deleting, setDeleting] = useState<ThemeMeta | null>(null)
+
+  if (error && !data) {
+    return (
+      <Container className="flex flex-col items-start gap-y-3 p-6">
+        <Heading level="h2">Não foi possível carregar os temas</Heading>
+        <Text size="small" className="text-ui-fg-subtle">
+          Sua loja não foi alterada. {error}
+        </Text>
+        <Button size="small" onClick={reload}>
+          Tentar de novo
+        </Button>
+      </Container>
+    )
+  }
+
+  if (!data) {
+    return (
+      <div role="status" aria-busy="true" aria-label="Carregando temas" className="flex flex-col gap-y-3">
+        <Skeleton className="h-14 w-full" />
+        <Skeleton className="h-[220px] w-full" />
+        <Skeleton className="h-[100px] w-full" />
+      </div>
+    )
+  }
+
+  const { store, main, drafts, catalog, themeCount } = data
+  const atLimit = themeCount >= store.themeLimit
+
+  const run = async (id: string, work: () => Promise<string>) => {
+    setBusyId(id)
+    try {
+      toast.success(await work())
+      await reload()
+    } catch (e) {
+      toast.error(errorText(e, store.themeLimit))
+      await reload()
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const duplicate = (t: ThemeMeta) =>
+    run(t.id, async () => {
+      const { theme } = await themaApi.createTheme({ duplicateFrom: t.id })
+      return `Criamos “${theme.name}” nos rascunhos.`
+    })
+
+  const addFromCatalog = (item: CatalogItem) =>
+    run(item.id, async () => {
+      const { theme } = await themaApi.createTheme({ catalogId: item.id })
+      return `“${theme.name}” foi adicionado aos rascunhos.`
+    })
+
+  const publish = (t: ThemeMeta) =>
+    run(t.id, async () => {
+      const { theme } = await themaApi.publishTheme(t.id)
+      return `“${theme.name}” agora é o tema da loja.`
+    })
+
+  const remove = (t: ThemeMeta) =>
+    run(t.id, async () => {
+      await themaApi.deleteTheme(t.id)
+      return `“${t.name}” foi excluído.`
+    })
+
+  return (
+    <div className="flex flex-col gap-y-3">
+      <div className="flex justify-end">
+        <AccessMenu store={store} onChanged={reload} />
+      </div>
+
+      <Container className="p-0">
+        <section
+          role="region"
+          aria-label="Desempenho da loja nos últimos 30 dias"
+          className="px-6 py-4"
+        >
+          <Text size="small" className="text-ui-fg-subtle">
+            Sem dados nos últimos 30 dias. A medição de LCP, INP e CLS ainda não está ligada: ela
+            precisa de um script na vitrine que registre os visitantes reais.
+          </Text>
+        </section>
+      </Container>
+
+      {main ? (
+        <Container
+          role="region"
+          aria-label="Tema publicado"
+          className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary flex min-h-[200px] flex-wrap items-end gap-3 p-6"
+        >
+          <div className="mr-auto min-w-0">
+            <Heading level="h2" className="truncate text-ui-contrast-fg-primary" title={main.name}>
+              {main.name}
+            </Heading>
+            <Text size="small" className="text-ui-contrast-fg-secondary">
+              {main.versionLabel ? `${main.versionLabel} · ` : ""}Salvo{" "}
+              {formatWhen(main.lastSavedAt, store.timeZone)}
+            </Text>
+          </div>
+          <EditLink theme={main} />
+          <ThemeMenu
+            theme={main}
+            atLimit={atLimit}
+            busy={busyId === main.id}
+            onDark
+            onDuplicate={() => duplicate(main)}
+          />
+        </Container>
+      ) : (
+        <Container className="flex flex-col gap-y-1 p-6">
+          <Heading level="h2">Nenhum tema publicado</Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            Publique um rascunho para a loja voltar a ter uma vitrine.
+          </Text>
+        </Container>
+      )}
+
+      <section aria-labelledby="thema-drafts" className="flex flex-col gap-y-3">
+        <Heading level="h2" id="thema-drafts">
+          Rascunhos
+        </Heading>
+        {drafts.length === 0 ? (
+          <Container className="flex flex-col items-start gap-y-3 p-6">
+            <Heading level="h3">Nenhum rascunho ainda</Heading>
+            <Text size="small" className="text-ui-fg-subtle">
+              Duplique o tema atual para testar mudanças sem risco para a loja.
+            </Text>
+            {main && (
+              <Button
+                size="small"
+                variant="secondary"
+                disabled={atLimit}
+                isLoading={busyId === main.id}
+                onClick={() => duplicate(main)}
+              >
+                <SquaresPlus />
+                Duplicar tema atual
+              </Button>
+            )}
+          </Container>
+        ) : (
+          <ul className="flex flex-col gap-y-3">
+            {drafts.map((t) => (
+              <li key={t.id}>
+                <Container className="flex flex-wrap items-center gap-4 p-3">
+                  <Thumb name={t.name} />
+                  <div className="mr-auto min-w-0 flex-1">
+                    <Text size="small" weight="plus" className="truncate" title={t.name}>
+                      {t.name}
+                    </Text>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Text size="small" className="text-ui-fg-subtle">
+                        Criado {formatWhen(t.createdAt, store.timeZone)}
+                      </Text>
+                      {main && t.createdAt < main.lastSavedAt && (
+                        <Badge size="2xsmall" color="grey">
+                          Anterior ao tema publicado
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="small"
+                      variant="secondary"
+                      isLoading={busyId === t.id}
+                      aria-label={`Publicar ${t.name}`}
+                      onClick={() => setPublishing(t)}
+                    >
+                      Publicar
+                    </Button>
+                    <EditLink theme={t} />
+                    <ThemeMenu
+                      theme={t}
+                      atLimit={atLimit}
+                      busy={busyId === t.id}
+                      onDuplicate={() => duplicate(t)}
+                      onDelete={() => setDeleting(t)}
+                    />
+                  </div>
+                </Container>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="thema-catalog" className="flex flex-col gap-y-3">
+        <div>
+          <Heading level="h2" id="thema-catalog">
+            Catálogo de temas
+          </Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            Escolha um tema para testar sem mexer na loja.
+          </Text>
+        </div>
+        {catalog.length === 0 ? (
+          <Text size="small" className="text-ui-fg-subtle">
+            O catálogo está vazio por enquanto.
+          </Text>
+        ) : (
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+            {catalog.map((c) => (
+              <li key={c.id}>
+                <Container className="flex flex-col gap-y-2 p-3">
+                  <div
+                    role="img"
+                    aria-label={`Pré-visualização do tema ${c.name} ainda não disponível`}
+                    className="bg-ui-bg-component text-ui-fg-muted flex h-[130px] items-center justify-center rounded-lg"
+                  >
+                    <Photo />
+                  </div>
+                  <Text size="small" weight="plus">
+                    {c.name}
+                  </Text>
+                  <Text size="small" className="text-ui-fg-subtle">
+                    por {c.author}
+                  </Text>
+                  <div>
+                    <Button
+                      size="small"
+                      variant="secondary"
+                      disabled={atLimit}
+                      isLoading={busyId === c.id}
+                      aria-label={`Adicionar ${c.name}`}
+                      onClick={() => addFromCatalog(c)}
+                    >
+                      <Plus />
+                      Adicionar
+                    </Button>
+                  </div>
+                </Container>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Prompt open={publishing !== null} onOpenChange={(o) => !o && setPublishing(null)}>
+        <Prompt.Content>
+          <Prompt.Header>
+            <Prompt.Title>Publicar “{publishing?.name}”?</Prompt.Title>
+            <Prompt.Description>
+              Ele passa a ser o tema da loja. O tema atual vai para os rascunhos, sem perder nada.
+            </Prompt.Description>
+          </Prompt.Header>
+          <Prompt.Footer>
+            <Prompt.Cancel>Cancelar</Prompt.Cancel>
+            <Prompt.Action
+              onClick={() => {
+                const t = publishing
+                setPublishing(null)
+                if (t) {
+                  void publish(t)
+                }
+              }}
+            >
+              Publicar
+            </Prompt.Action>
+          </Prompt.Footer>
+        </Prompt.Content>
+      </Prompt>
+
+      <Prompt open={deleting !== null} variant="danger" onOpenChange={(o) => !o && setDeleting(null)}>
+        <Prompt.Content>
+          <Prompt.Header>
+            <Prompt.Title>Excluir “{deleting?.name}”?</Prompt.Title>
+            <Prompt.Description>Esta ação é permanente e não dá para desfazer.</Prompt.Description>
+          </Prompt.Header>
+          <Prompt.Footer>
+            <Prompt.Cancel>Cancelar</Prompt.Cancel>
+            <Prompt.Action
+              onClick={() => {
+                const t = deleting
+                setDeleting(null)
+                if (t) {
+                  void remove(t)
+                }
+              }}
+            >
+              Excluir tema
+            </Prompt.Action>
+          </Prompt.Footer>
+        </Prompt.Content>
+      </Prompt>
+    </div>
+  )
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useT } from "@lib/i18n/client"
 import {
   Listbox,
   ListboxButton,
@@ -27,6 +28,7 @@ type CountrySelectProps = {
 }
 
 const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
+  const t = useT()
   const [current, setCurrent] = useState<CountryOption | undefined>(undefined)
 
   const { countryCode } = useParams()
@@ -56,7 +58,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
   }, [options, countryCode])
 
   const handleChange = (option: CountryOption) => {
-    updateRegion(option.country, currentPath)
+    updateRegion(option.country, currentPath ?? "")
     close()
   }
 
@@ -73,7 +75,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
       >
         <ListboxButton className="py-1 w-full">
           <div className="txt-compact-small flex items-start gap-x-2">
-            <span>Shipping to:</span>
+            <span>{t("Shipping to:")}</span>
             {current && (
               <span className="txt-compact-small flex items-center gap-x-2">
                 <ReactCountryFlag
@@ -84,7 +86,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
                   }}
                   countryCode={current.country ?? ""}
                 />
-                {current.label}
+                {t(current.label) || current.label}
               </span>
             )}
           </div>
@@ -116,7 +118,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
                       }}
                       countryCode={o?.country ?? ""}
                     />{" "}
-                    {o?.label}
+                    {t(o?.label) || o?.label}
                   </ListboxOption>
                 )
               })}
