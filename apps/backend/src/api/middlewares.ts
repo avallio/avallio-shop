@@ -4,6 +4,7 @@ import {
   validateAndTransformBody,
 } from '@medusajs/framework/http'
 import { PostCheckoutSettingsSchema } from './admin/checkout-2/settings/validators'
+import { PostCustomDomainSchema } from './admin/custom-domains/validators'
 import {
   PostThemaContentSchema,
   PostThemaSettingsSchema,
@@ -50,6 +51,11 @@ export default defineMiddlewares({
       methods: ['POST'],
       matcher: '/admin/thema/settings',
       middlewares: [validateAndTransformBody(PostThemaSettingsSchema)],
+    },
+    {
+      methods: ['POST'],
+      matcher: '/admin/custom-domains',
+      middlewares: [validateAndTransformBody(PostCustomDomainSchema)],
     },
   ],
 })

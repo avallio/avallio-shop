@@ -76,6 +76,7 @@ module.exports = defineConfig({
     { resolve: '@medusajs/medusa/translation' },
     { resolve: './src/modules/checkout-settings' },
     { resolve: './src/modules/thema' },
+    { resolve: './src/modules/custom-domain' },
     ...productionModules,
   ],
 })
