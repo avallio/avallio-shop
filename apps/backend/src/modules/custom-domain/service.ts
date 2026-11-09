@@ -271,7 +271,7 @@ class CustomDomainModuleService extends MedusaService({
         verification_token: token,
         status: "pending_verification",
         ssl_status: "pending",
-        dns_records: dnsRecords,
+        dns_records: dnsRecords as unknown as Record<string, unknown>,
       },
       sharedContext
     )
@@ -316,7 +316,8 @@ class CustomDomainModuleService extends MedusaService({
 
     const customDomain = current.custom_domain
     const token = current.verification_token
-    const records = (current.dns_records as DnsRecordItem[]) || []
+    const records =
+      (current.dns_records as unknown as DnsRecordItem[]) || []
 
     const verificationBreakdown: DomainVerificationResult["records"] = []
     let allRecordsValid = true
@@ -436,7 +437,7 @@ class CustomDomainModuleService extends MedusaService({
         id: current.id,
         status: newStatus,
         ssl_status: newSslStatus,
-        dns_records: updatedRecords,
+        dns_records: updatedRecords as unknown as Record<string, unknown>,
       },
       sharedContext
     )
