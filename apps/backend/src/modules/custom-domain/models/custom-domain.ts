@@ -14,3 +14,4 @@ export const CustomDomain = model.define("custom_domain", {
 })
 
 export default CustomDomain
+

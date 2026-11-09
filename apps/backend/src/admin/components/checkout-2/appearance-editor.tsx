@@ -187,8 +187,7 @@ export const AppearanceEditor = () => {
 
       <Section title="CSS personalizado">
         <Alert variant="warning">
-          CSS próprio pode quebrar o layout do checkout. Ele é aplicado só
-          dentro da prévia isolada e é por sua conta e risco.
+          O código CSS personalizado é aplicado na prévia ao vivo, no simulador de compra e no checkout da loja. Não é necessário incluir tags &lt;style&gt; (elas são tratadas e autocorrigidas automaticamente).
         </Alert>
         <CodeEditor
           label="Código CSS"

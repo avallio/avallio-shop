@@ -6,3 +6,4 @@ export const CUSTOM_DOMAIN_MODULE = "custom_domain"
 export default Module(CUSTOM_DOMAIN_MODULE, {
   service: CustomDomainModuleService,
 })
+

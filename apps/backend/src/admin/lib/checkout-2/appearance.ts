@@ -1,5 +1,8 @@
 import { HEX_ERROR, isHex } from "./colors"
+import { sanitizeAndFixCss } from "./css-fixer"
 import { readStore, writeStore } from "./storage"
+
+export { sanitizeAndFixCss }
 
 export type ButtonShape = "rect" | "rounded" | "pill"
 
@@ -95,11 +98,15 @@ export function validateAppearance(
 }
 
 export async function saveAppearanceSettings(s: AppearanceSettings) {
-  const errors = validateAppearance(s)
+  const sanitized: AppearanceSettings = {
+    ...s,
+    customCss: sanitizeAndFixCss(s.customCss),
+  }
+  const errors = validateAppearance(sanitized)
   if (Object.keys(errors).length) {
     throw new Error(Object.values(errors)[0])
   }
-  return writeStore(KEY, s)
+  return writeStore(KEY, sanitized)
 }
 
 export function resetAppearanceColors(

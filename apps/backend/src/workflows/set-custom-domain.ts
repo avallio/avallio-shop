@@ -14,3 +14,4 @@ export const setCustomDomainWorkflow = createWorkflow(
     return new WorkflowResponse(updated)
   }
 )
+

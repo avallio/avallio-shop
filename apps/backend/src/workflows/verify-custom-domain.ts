@@ -14,3 +14,4 @@ export const verifyCustomDomainWorkflow = createWorkflow(
     return new WorkflowResponse(result)
   }
 )
+

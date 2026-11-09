@@ -14,3 +14,4 @@ export const removeCustomDomainWorkflow = createWorkflow(
     return new WorkflowResponse(updated)
   }
 )
+

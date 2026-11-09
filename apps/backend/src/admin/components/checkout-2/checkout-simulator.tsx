@@ -19,6 +19,7 @@ import {
   type HeaderSettings,
 } from "../../lib/checkout-2/header"
 import { buttonRadius } from "../../lib/checkout-2/preview-html"
+import { sanitizeAndFixCss } from "../../lib/checkout-2/css-fixer"
 import {
   SUMMARY_DEFAULTS,
   getSummarySettings,
@@ -46,7 +47,7 @@ const SimField = ({
       value={value}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      className="mt-1 h-10 w-full rounded border border-gray-300 bg-white px-3 text-sm text-gray-900"
+      className="form-control clearfix input mt-1 h-10 w-full rounded border border-gray-300 bg-white px-3 text-sm text-gray-900"
     />
   </label>
 )
@@ -180,7 +181,7 @@ export const CheckoutSimulator = () => {
     const locked = n > step
     return (
       <section
-        className={`rounded border bg-white p-5 ${active ? "border-gray-700 shadow" : "border-gray-200"} ${locked ? "opacity-50" : ""}`}
+        className={`box-checkout rounded border bg-white p-5 ${active ? "active border-gray-700 shadow" : "border-gray-200"} ${locked ? "disabled opacity-50" : ""}`}
       >
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold" style={title}>
@@ -201,11 +202,26 @@ export const CheckoutSimulator = () => {
     )
   }
 
+  const customCss = sanitizeAndFixCss(look.customCss)
+
   return (
     <div
-      className="border-ui-border-base overflow-hidden rounded-lg border text-gray-900"
-      style={{ background: "#f4f4f4", fontFamily: "Inter, sans-serif" }}
+      id="checkout-simulator"
+      className="border-ui-border-base overflow-hidden rounded-lg border text-gray-900 checkout-container checkout-page holder-cols-checkout"
+      style={{
+        background: "#f4f4f4",
+        fontFamily: `${look.textFont || "Inter"}, sans-serif`,
+        ["--default-radius" as any]: buttonRadius(look.buttonShape),
+        ["--btn1-bg" as any]: look.primaryBg,
+        ["--btn1-text" as any]: look.primaryText,
+        ["--btn2-bg" as any]: look.secondaryBg,
+        ["--btn2-text" as any]: look.secondaryText,
+        ["--title-color" as any]: look.titleColor,
+      }}
     >
+      {customCss && (
+        <style id="checkout-sim-custom-css" dangerouslySetInnerHTML={{ __html: customCss }} />
+      )}
       <HeaderPreview s={header} storeName={legal.storeName || "Sua loja"} />
 
       <div className="mx-auto grid max-w-5xl gap-6 px-4 py-8 md:grid-cols-[1fr_340px]">
@@ -241,7 +257,7 @@ export const CheckoutSimulator = () => {
                 disabled={!identOk}
                 onClick={() => setStep(2)}
                 style={identOk ? btn : btnOff}
-                className="flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+                className="b1 btn btn-primary btn-continue flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
               >
                 Ir para Entrega <ArrowRightMini aria-hidden />
               </button>
@@ -340,7 +356,7 @@ export const CheckoutSimulator = () => {
                 disabled={!addrOk}
                 onClick={() => setStep(3)}
                 style={addrOk ? btn : btnOff}
-                className="flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+                className="b1 btn btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
               >
                 Ir para Pagamento <ArrowRightMini aria-hidden />
               </button>
@@ -372,7 +388,7 @@ export const CheckoutSimulator = () => {
               <button
                 type="button"
                 style={btn}
-                className="flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
+                className="b1 btn btn-primary flex h-11 w-full items-center justify-center gap-2 text-sm font-semibold"
               >
                 <LockClosedSolid aria-hidden /> Finalizar compra
               </button>
@@ -383,7 +399,7 @@ export const CheckoutSimulator = () => {
           )}
         </div>
 
-        <aside className="self-start rounded border border-gray-200 bg-white p-5">
+        <aside className="cart-resume box-checkout box-resume box-top-resume self-start rounded border border-gray-200 bg-white p-5">
           <h2 className="text-base font-semibold" style={title}>
             Resumo da compra
           </h2>
