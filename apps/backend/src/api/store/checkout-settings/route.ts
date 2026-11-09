@@ -27,3 +27,4 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     settings: Object.fromEntries(rows.map((s) => [s.key, s.value])),
   })
 }
+

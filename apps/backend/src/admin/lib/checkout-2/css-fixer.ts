@@ -32,3 +32,4 @@ export function sanitizeAndFixCss(rawCss: string): string {
 
   return css.trim()
 }
+

@@ -42,3 +42,4 @@ export const getStoreCheckoutSettings = async (): Promise<StoreCheckoutSettings 
     }))
     .catch(() => null)
 }
+
