@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
 title Avallio Shop - Inicializador Local
@@ -49,11 +49,11 @@ if errorlevel 1 (
 for /f "tokens=*" %%v in ('node -v') do set NODE_VERSION=%%v
 echo [OK] Node.js detectado: !NODE_VERSION!
 
-:: 4. Liberar portas 3100, 8000 e 9000 caso processos antigos estejam abertos
+:: 4. Liberar portas 8000 e 9000 caso processos antigos estejam abertos
 echo.
-echo Verificando e liberando portas 3100, 8000 e 9000...
-powershell -NoProfile -Command "3100, 8000, 9000 | ForEach-Object { Get-NetTCPConnection -LocalPort $_ -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | Where-Object { $_ -gt 0 } | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }"
-echo [OK] Portas 3100, 8000 e 9000 liberadas com sucesso.
+echo Verificando e liberando portas 8000 e 9000...
+powershell -NoProfile -Command "8000, 9000 | ForEach-Object { Get-NetTCPConnection -LocalPort $_ -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | Where-Object { $_ -gt 0 } | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }"
+echo [OK] Portas 8000 e 9000 liberadas com sucesso.
 
 :: 5. Verificar se PostgreSQL esta rodando na porta 5432
 set "PG_RUNNING=0"
@@ -114,14 +114,7 @@ if "!PG_RUNNING!"=="1" (
     )
 )
 
-:: 6. Iniciar Checkout 2.0 caso exista
-set "CHECKOUT_DIR=%BASE_DIR%modular-rea\avallio-checkout"
-if exist "!CHECKOUT_DIR!\package.json" (
-    echo [INFO] Iniciando servico Checkout 2.0 na porta 3100...
-    start "Avallio Checkout 2.0" /d "!CHECKOUT_DIR!" /min cmd /c "npm run dev"
-)
-
-:: 7. Entrar na pasta do projeto e executar
+:: 6. Entrar na pasta do projeto e executar
 cd /d "!STORE_DIR!"
 
 echo.
@@ -131,7 +124,6 @@ echo.
 echo  * Vitrine da Loja Storefront:   http://localhost:8000
 echo  * Painel Admin Avallio:         http://localhost:9000/app
 echo    - Modulo Checkout 2.0:        http://localhost:9000/app/checkout-2
-echo  * Servico Checkout 2.0:         http://localhost:3100
 echo  * API Backend:                  http://localhost:9000
 echo ============================================================
 echo.

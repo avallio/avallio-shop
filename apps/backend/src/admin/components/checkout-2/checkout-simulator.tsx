@@ -81,6 +81,60 @@ export const CheckoutSimulator = () => {
   const [couponOpen, setCouponOpen] = useState(false)
   const [coupon, setCoupon] = useState("")
   const [couponStatus, setCouponStatus] = useState<"ok" | "invalid" | null>(null)
+  const [shippingMethod, setShippingMethod] = useState<"pac" | "sedex">("pac")
+  const [shippingRates, setShippingRates] = useState<
+    Array<{ id: "pac" | "sedex"; name: string; price: number; sla: string }>
+  >([])
+  const [loadingCep, setLoadingCep] = useState(false)
+
+  const calculateRatesForState = (uf: string) => {
+    const isSudeste = ["SP", "RJ", "MG", "ES"].includes(uf)
+    const isSul = ["PR", "SC", "RS"].includes(uf)
+    const pacPrice = uf === "SP" ? 14.9 : isSudeste ? 18.9 : isSul ? 21.9 : 27.9
+    const sedexPrice = uf === "SP" ? 24.9 : isSudeste ? 29.9 : isSul ? 34.9 : 42.9
+    const pacDays =
+      uf === "SP"
+        ? "2 a 4 dias úteis"
+        : isSudeste
+        ? "3 a 5 dias úteis"
+        : "5 a 8 dias úteis"
+    const sedexDays = uf === "SP" ? "1 a 2 dias úteis" : "2 a 3 dias úteis"
+
+    setShippingRates([
+      { id: "pac", name: "Entrega Econômica (PAC)", price: pacPrice, sla: pacDays },
+      { id: "sedex", name: "Entrega Expressa (SEDEX)", price: sedexPrice, sla: sedexDays },
+    ])
+  }
+
+  const handleCepChange = async (val: string) => {
+    setAddr((prev) => ({ ...prev, cep: val }))
+    const clean = val.replace(/\D/g, "")
+    if (clean.length === 8) {
+      setLoadingCep(true)
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${clean}/json/`)
+        if (res.ok) {
+          const data = await res.json()
+          if (!data.erro) {
+            const uf = (data.uf || "SP").toUpperCase()
+            setAddr((prev) => ({
+              ...prev,
+              cep: `${clean.slice(0, 5)}-${clean.slice(5)}`,
+              street: data.logradouro || prev.street,
+              district: data.bairro || prev.district,
+              city: data.localidade || prev.city,
+              state: uf,
+            }))
+            calculateRatesForState(uf)
+          }
+        }
+      } catch (err) {
+        console.warn("Erro ao consultar CEP:", err)
+      } finally {
+        setLoadingCep(false)
+      }
+    }
+  }
 
   useEffect(() => {
     // readStore já avisou; o simulador segue com os padrões.
@@ -116,8 +170,10 @@ export const CheckoutSimulator = () => {
     addr.city &&
     addr.state
 
+  const selectedShippingPrice =
+    shippingRates.find((r) => r.id === shippingMethod)?.price || 0
   const discount = couponStatus === "ok" ? 0.1 : 0
-  const total = UNIT_PRICE * qty * (1 - discount)
+  const total = UNIT_PRICE * qty * (1 - discount) + selectedShippingPrice
 
   const card = (n: 1 | 2 | 3, name: string, children: ReactNode) => {
     const active = step === n
@@ -203,9 +259,14 @@ export const CheckoutSimulator = () => {
               <SimField
                 label="CEP"
                 value={addr.cep}
-                onChange={(v) => setAddr({ ...addr, cep: v })}
+                onChange={handleCepChange}
                 placeholder="00000-000"
               />
+              {loadingCep && (
+                <p className="animate-pulse text-xs text-blue-600">
+                  Buscando endereço pelo CEP...
+                </p>
+              )}
               <SimField
                 label="Rua"
                 value={addr.street}
@@ -237,6 +298,43 @@ export const CheckoutSimulator = () => {
                   }
                 />
               </div>
+
+              {shippingRates.length > 0 && (
+                <div className="mt-3 space-y-2 border-t border-gray-100 pt-3">
+                  <p className="text-xs font-semibold text-gray-700">
+                    Forma de Envio
+                  </p>
+                  {shippingRates.map((opt) => (
+                    <label
+                      key={opt.id}
+                      className={`flex cursor-pointer items-center justify-between rounded border p-3 text-sm transition ${
+                        shippingMethod === opt.id
+                          ? "border-gray-900 bg-gray-50"
+                          : "border-gray-200"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="shipping"
+                          checked={shippingMethod === opt.id}
+                          onChange={() => setShippingMethod(opt.id)}
+                        />
+                        <div>
+                          <p className="font-medium text-gray-900">
+                            {opt.name}
+                          </p>
+                          <p className="text-xs text-gray-500">{opt.sla}</p>
+                        </div>
+                      </div>
+                      <span className="font-semibold text-gray-900">
+                        {money(opt.price)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+
               <button
                 type="button"
                 disabled={!addrOk}
@@ -246,9 +344,6 @@ export const CheckoutSimulator = () => {
               >
                 Ir para Pagamento <ArrowRightMini aria-hidden />
               </button>
-              <p className="text-xs text-gray-500">
-                Simulação: o frete não é calculado.
-              </p>
             </div>
           )}
 
@@ -351,6 +446,16 @@ export const CheckoutSimulator = () => {
                 <span>-{money(UNIT_PRICE * qty * discount)}</span>
               </div>
             )}
+            <div className="flex justify-between text-gray-500">
+              <span>Frete</span>
+              <span>
+                {selectedShippingPrice > 0
+                  ? money(selectedShippingPrice)
+                  : shippingRates.length > 0
+                  ? "Grátis"
+                  : "A calcular"}
+              </span>
+            </div>
             <div className="flex justify-between font-semibold" style={title}>
               <span>Total</span>
               <span>{money(total)}</span>
