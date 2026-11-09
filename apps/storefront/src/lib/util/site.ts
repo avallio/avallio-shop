@@ -29,8 +29,24 @@ export const getSiteOrigin = async (): Promise<string> => {
   if (configured) {
     return configured
   }
-  const requestHeaders = await headers()
-  return originFromHeaders((name) => requestHeaders.get(name)) || "http://localhost:8000"
+  try {
+    const requestHeaders = await headers()
+    const fromHeaders = originFromHeaders((name) => requestHeaders.get(name))
+    if (fromHeaders) {
+      return fromHeaders
+    }
+  } catch {
+    // Fallback when rendered statically (force-static) without request headers
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`
+  }
+  return process.env.NODE_ENV === "production"
+    ? "https://avallio.com"
+    : "http://localhost:8000"
 }
 
 export const listCountryCodes = (

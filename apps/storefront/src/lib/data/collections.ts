@@ -39,7 +39,11 @@ export const listCollections = async (
         cache: "force-cache",
       }
     )
-    .then(({ collections }) => ({ collections, count: collections.length }))
+    .then(({ collections }) => ({
+      collections: collections || [],
+      count: collections?.length || 0,
+    }))
+    .catch(() => ({ collections: [], count: 0 }))
 }
 
 export const getCollectionByHandle = async (
@@ -55,5 +59,6 @@ export const getCollectionByHandle = async (
       next,
       cache: "force-cache",
     })
-    .then(({ collections }) => collections[0] || null)
+    .then(({ collections }) => collections?.[0] || null)
+    .catch(() => null)
 }

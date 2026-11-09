@@ -46,27 +46,45 @@ sdk.client.fetch = async <T>(
     const result = await originalFetch(input, init)
     clearTimeout(timeoutId)
     return result
-  } catch (err: any) {
+  } catch (err: unknown) {
     clearTimeout(timeoutId)
     // Return empty fallback structure for common store queries if backend is offline/cold
     const url = typeof input === "string" ? input : ""
     if (url.includes("/store/regions")) {
+      const defaultRegion = {
+        id: "reg_br_default",
+        name: "Brasil",
+        currency_code: "brl",
+        countries: [{ iso_2: "br", name: "Brazil" }],
+      }
       return {
-        regions: [
-          {
-            id: "reg_br_default",
-            name: "Brasil",
-            currency_code: "brl",
-            countries: [{ iso_2: "br", name: "Brazil" }],
-          },
-        ],
+        region: defaultRegion,
+        regions: [defaultRegion],
       } as unknown as T
     }
     if (url.includes("/store/collections")) {
-      return { collections: [], count: 0 } as unknown as T
+      return { collection: null, collections: [], count: 0 } as unknown as T
+    }
+    if (url.includes("/store/product-categories")) {
+      return { product_categories: [], count: 0 } as unknown as T
     }
     if (url.includes("/store/products")) {
-      return { products: [], count: 0 } as unknown as T
+      return { product: null, products: [], count: 0 } as unknown as T
+    }
+    if (url.includes("/store/shipping-options")) {
+      return { shipping_options: [] } as unknown as T
+    }
+    if (url.includes("/store/payment-providers")) {
+      return { payment_providers: [] } as unknown as T
+    }
+    if (url.includes("/store/locales")) {
+      return { locales: [] } as unknown as T
+    }
+    if (url.includes("/store/thema")) {
+      return { published: null } as unknown as T
+    }
+    if (url.includes("/store/checkout-settings")) {
+      return { settings: {} } as unknown as T
     }
     throw err
   }

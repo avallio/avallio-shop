@@ -94,14 +94,14 @@ export const setPendingCustomer = async (customer: PendingCustomer) => {
 }
 
 export const getPendingCustomer = async (): Promise<PendingCustomer | null> => {
-  const cookies = await nextCookies()
-  const value = cookies.get("_medusa_pending_customer")?.value
-
-  if (!value) {
-    return null
-  }
-
   try {
+    const cookies = await nextCookies()
+    const value = cookies.get("_medusa_pending_customer")?.value
+
+    if (!value) {
+      return null
+    }
+
     return JSON.parse(value) as PendingCustomer
   } catch {
     return null
@@ -116,8 +116,12 @@ export const removePendingCustomer = async () => {
 }
 
 export const getCartId = async () => {
-  const cookies = await nextCookies()
-  return cookies.get("_medusa_cart_id")?.value
+  try {
+    const cookies = await nextCookies()
+    return cookies.get("_medusa_cart_id")?.value
+  } catch {
+    return undefined
+  }
 }
 
 // See the note on `setAuthToken`: `sameSite: "lax"` so the cart cookie survives
