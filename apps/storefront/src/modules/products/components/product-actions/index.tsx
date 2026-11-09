@@ -15,6 +15,7 @@ import { useParams, usePathname, useRouter } from "next/navigation"
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
+import ShippingCalculator from "../shipping-calculator"
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -272,6 +273,17 @@ export default function ProductActions({
               : t("Add to Cart")}
           </Button>
         </form>
+
+        {/* 5.1. Calculadora de Frete por CEP */}
+        <div className="py-1">
+          <ShippingCalculator
+            productPrice={
+              typeof selectedVariant?.calculated_price?.calculated_amount === "number"
+                ? selectedVariant.calculated_price.calculated_amount
+                : 0
+            }
+          />
+        </div>
 
         {/* 6. Restante das Informações: Descrição e Abas / Detalhes */}
         {product.description && (

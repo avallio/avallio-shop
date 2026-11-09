@@ -4,7 +4,7 @@ import { PageLayout, rulesTabs } from "../../../components/checkout-2/page-layou
 
 const RulesPage = () => (
   <PageLayout
-    title="Regras e informações"
+    title="Regras"
     description="Ajuste como o checkout se comporta na compra, no frete e no pagamento."
     tabs={rulesTabs}
   >
@@ -13,12 +13,12 @@ const RulesPage = () => (
 )
 
 export const config = defineRouteConfig({
-  label: "Regras e informações",
+  label: "Regras",
   rank: 4,
 })
 
 export const handle = {
-  breadcrumb: () => "Regras e informações",
+  breadcrumb: () => "Regras",
 }
 
 export default RulesPage

@@ -35,6 +35,18 @@ export const PageLayout = ({
   children: ReactNode
 }) => (
   <div className="flex flex-col gap-y-3">
+    <style>{`
+      html, body, #root, * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+      *::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        background: transparent !important;
+      }
+    `}</style>
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading level="h1">{title}</Heading>

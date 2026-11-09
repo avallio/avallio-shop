@@ -87,15 +87,50 @@ const ShippingAddress = ({
     }
   }, [cart]) // Add cart as a dependency
 
+  const [loadingCep, setLoadingCep] = useState(false)
+
+  const handlePostalCodeLookup = async (postalCode: string) => {
+    const cleanCep = postalCode.replace(/\D/g, "")
+    if (cleanCep.length === 8) {
+      setLoadingCep(true)
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`)
+        if (res.ok) {
+          const data = await res.json()
+          if (!data.erro) {
+            setFormData((prev) => ({
+              ...prev,
+              "shipping_address.postal_code": `${cleanCep.slice(0, 5)}-${cleanCep.slice(5)}`,
+              "shipping_address.address_1": data.logradouro || prev["shipping_address.address_1"],
+              "shipping_address.company": data.bairro || prev["shipping_address.company"],
+              "shipping_address.city": data.localidade || prev["shipping_address.city"],
+              "shipping_address.province": data.uf || prev["shipping_address.province"],
+              "shipping_address.country_code": "br",
+            }))
+          }
+        }
+      } catch (err) {
+        console.warn("Erro ao buscar CEP:", err)
+      } finally {
+        setLoadingCep(false)
+      }
+    }
+  }
+
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLInputElement | HTMLSelectElement
     >
   ) => {
+    const { name, value } = e.target
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value,
     })
+
+    if (name === "shipping_address.postal_code") {
+      handlePostalCodeLookup(value)
+    }
   }
 
   return (

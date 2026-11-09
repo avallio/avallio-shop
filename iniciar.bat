@@ -49,16 +49,11 @@ if errorlevel 1 (
 for /f "tokens=*" %%v in ('node -v') do set NODE_VERSION=%%v
 echo [OK] Node.js detectado: !NODE_VERSION!
 
-:: 4. Liberar portas 8000 e 9000 caso processos antigos tenham ficado abertos
+:: 4. Liberar portas 3100, 8000 e 9000 caso processos antigos estejam abertos
 echo.
-echo Verificando portas 8000 e 9000...
-for /f "tokens=5" %%p in ('netstat -aon ^| findstr ":8000 " ^| findstr "LISTENING"') do (
-    if not "%%p"=="0" taskkill /F /PID %%p >nul 2>&1
-)
-for /f "tokens=5" %%p in ('netstat -aon ^| findstr ":9000 " ^| findstr "LISTENING"') do (
-    if not "%%p"=="0" taskkill /F /PID %%p >nul 2>&1
-)
-echo [OK] Portas 8000 e 9000 livres.
+echo Verificando e liberando portas 3100, 8000 e 9000...
+powershell -NoProfile -Command "3100, 8000, 9000 | ForEach-Object { Get-NetTCPConnection -LocalPort $_ -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | Where-Object { $_ -gt 0 } | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue } }"
+echo [OK] Portas 3100, 8000 e 9000 liberadas com sucesso.
 
 :: 5. Verificar se PostgreSQL esta rodando na porta 5432
 set "PG_RUNNING=0"
@@ -119,21 +114,30 @@ if "!PG_RUNNING!"=="1" (
     )
 )
 
-:: 6. Entrar na pasta do projeto
+:: 6. Iniciar Checkout 2.0 caso exista
+set "CHECKOUT_DIR=%BASE_DIR%modular-rea\avallio-checkout"
+if exist "!CHECKOUT_DIR!\package.json" (
+    echo [INFO] Iniciando servico Checkout 2.0 na porta 3100...
+    start "Avallio Checkout 2.0" /d "!CHECKOUT_DIR!" /min cmd /c "npm run dev"
+)
+
+:: 7. Entrar na pasta do projeto e executar
 cd /d "!STORE_DIR!"
 
 echo.
 echo ============================================================
-echo  INICIANDO AVALLIO SHOP - BACKEND + STOREFRONT
+echo  INICIANDO AVALLIO SHOP
 echo.
 echo  * Vitrine da Loja Storefront:   http://localhost:8000
-echo  * Painel Admin:                 http://localhost:9000/app
+echo  * Painel Admin Avallio:         http://localhost:9000/app
+echo    - Modulo Checkout 2.0:        http://localhost:9000/app/checkout-2
+echo  * Servico Checkout 2.0:         http://localhost:3100
 echo  * API Backend:                  http://localhost:9000
 echo ============================================================
 echo.
 echo Aguardando inicializacao dos servicos para abrir o navegador...
 echo.
-start /b powershell -NoProfile -Command "Start-Sleep -Seconds 4; for ($i=0; $i -lt 60; $i++) { try { $r = Invoke-WebRequest -Uri 'http://localhost:9000/health' -UseBasicParsing -TimeoutSec 1; if ($r.StatusCode -eq 200) { break } } catch {}; Start-Sleep -Seconds 2 }; Start-Process 'http://localhost:8000'; Start-Process 'http://localhost:9000/app'"
+start /b powershell -NoProfile -Command "Start-Sleep -Seconds 3; for ($i=0; $i -lt 60; $i++) { $ok9 = $false; $ok8 = $false; try { if ((Invoke-WebRequest -Uri 'http://localhost:9000/health' -UseBasicParsing -TimeoutSec 1).StatusCode -eq 200) { $ok9 = $true } } catch {}; try { $c8 = (Invoke-WebRequest -Uri 'http://localhost:8000' -UseBasicParsing -TimeoutSec 1).StatusCode; if ($c8 -ge 200 -and $c8 -lt 400) { $ok8 = $true } } catch {}; if ($ok9 -and $ok8) { break }; Start-Sleep -Seconds 2 }; Start-Process 'http://localhost:8000'; Start-Process 'http://localhost:9000/app'"
 
 echo Executando 'npm run dev'... Mantenha esta janela aberta.
 echo.

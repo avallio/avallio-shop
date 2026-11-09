@@ -4,7 +4,7 @@ import { PageLayout, paymentTabs } from "../../../components/checkout-2/page-lay
 
 const PaymentsPage = () => (
   <PageLayout
-    title="Formas de pagamento"
+    title="Pagamento"
     description="Defina as afiliações e qual delas processa cada meio de pagamento."
     tabs={paymentTabs}
   >
@@ -13,12 +13,12 @@ const PaymentsPage = () => (
 )
 
 export const config = defineRouteConfig({
-  label: "Formas de pagamento",
+  label: "Pagamento",
   rank: 3,
 })
 
 export const handle = {
-  breadcrumb: () => "Formas de pagamento",
+  breadcrumb: () => "Pagamento",
 }
 
 export default PaymentsPage
