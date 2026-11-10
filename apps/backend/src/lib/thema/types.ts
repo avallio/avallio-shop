@@ -21,7 +21,7 @@ export type Field =
   | (FieldBase & { kind: "textarea"; default: string; max: number })
   | (FieldBase & { kind: "richtext"; default: string; max: number })
   | (FieldBase & { kind: "link"; default: string })
-  | (FieldBase & { kind: "select"; options: Option[]; default: string })
+  | (FieldBase & { kind: "select"; options: Option[]; default: string; dynamic?: "collections" })
   | (FieldBase & { kind: "segmented"; options: Option[]; default: string })
   | (FieldBase & { kind: "slider"; min: number; max: number; step: number; unit: string; default: number })
   | (FieldBase & { kind: "checkbox"; default: boolean })

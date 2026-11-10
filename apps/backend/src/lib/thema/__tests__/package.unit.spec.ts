@@ -39,6 +39,20 @@ describe("pacote de tema", () => {
     expect(newer.error).toContain("mais novo")
   })
 
+  it("aceita tema antigo com configurações retiradas e descarta essas chaves", () => {
+    const seed = JSON.parse(JSON.stringify(buildSeedContent()))
+    seed.settings.logoWidth = 180
+    seed.settings.animations = true
+    seed.settings.cartType = "drawer"
+
+    const checked = validateContent(seed)
+    expect(checked.ok).toBe(true)
+    if (!checked.ok) return
+    expect(checked.content.settings).not.toHaveProperty("logoWidth")
+    expect(checked.content.settings).not.toHaveProperty("animations")
+    expect(checked.content.settings).not.toHaveProperty("cartType")
+  })
+
   it("recusa nome vazio e conteúdo ausente", () => {
     expect(readPackage({ format: PACKAGE_FORMAT, formatVersion: 1, name: "  ", content: {} }).ok).toBe(false)
     expect(readPackage({ format: PACKAGE_FORMAT, formatVersion: 1, name: "x" }).ok).toBe(false)

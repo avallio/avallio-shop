@@ -39,7 +39,7 @@ export default async function PageLayout(props: {
 
   return (
     <>
-      {theme && <ThemaStyle settings={theme.settings} />}
+      {theme && <ThemaStyle settings={theme.settings} colorSchemes={theme.colorSchemes} />}
       <Nav />
       {customer && cart && (
         <CartMismatchBanner customer={customer} cart={cart} />

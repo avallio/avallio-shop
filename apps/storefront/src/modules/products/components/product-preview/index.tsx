@@ -36,18 +36,21 @@ export default async function ProductPreview({
   const onSale = cheapestPrice?.price_type === "sale"
   const showBadge = theme?.settings.discountBadge === true && onSale
   const installments = typeof theme?.settings.installments === "number" ? theme.settings.installments : 0
+  const radius = typeof theme?.settings.cornerRadius === "number" ? theme.settings.cornerRadius : undefined
   const showPrice = !hidePrice && cheapestPrice
 
   return (
     <LocalizedClientLink href={`/products/${product.handle}`} className="group">
       <div data-testid="product-wrapper" className="relative">
-        <Thumbnail
-          thumbnail={product.thumbnail}
-          images={product.images}
-          alt={product.title}
-          size="full"
-          isFeatured={isFeatured}
-        />
+        <div style={radius !== undefined ? { borderRadius: radius, overflow: "hidden" } : undefined}>
+          <Thumbnail
+            thumbnail={product.thumbnail}
+            images={product.images}
+            alt={product.title}
+            size="full"
+            isFeatured={isFeatured}
+          />
+        </div>
         {showBadge && (
           <span className="absolute left-3 top-3 bg-white px-2 py-1 text-xs font-semibold text-black">
             {cheapestPrice.percentage_diff}% OFF

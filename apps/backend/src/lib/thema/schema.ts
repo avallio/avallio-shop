@@ -26,12 +26,10 @@ export const IMAGE_PLACEHOLDERS: Option[] = opt(
   ["ph:dark", "Degradê escuro"],
 );
 
-export const COLLECTIONS: Option[] = opt(
-  ["tecnologia", "Tecnologia"],
-  ["casa", "Casa e cozinha"],
-  ["papelaria", "Papelaria"],
-  ["pets", "Pets"],
-  ["bolsas", "Bolsas e mochilas"],
+/** Coleções da própria loja entram por "dynamic": o editor lista as da loja e o servidor confere cada uma ao salvar. */
+export const COLLECTION_FIXED_OPTIONS: Option[] = opt(
+  ["latest", "Mais recentes da loja"],
+  ["all", "Todas as coleções (como a loja original)"],
 );
 
 const ICONS: Option[] = opt(["truck", "Entrega"], ["shield", "Segurança"], ["headset", "Atendimento"], ["return", "Devolução"], ["star", "Destaque"]);
@@ -112,7 +110,7 @@ export const SECTION_DEFS: SectionDef[] = [
     allowedIn: ["template"],
     fields: [
       text("heading", "Título", "Mais vendidos"),
-      select("collection", "Coleção", [{ value: "latest", label: "Mais recentes da loja" }, ...COLLECTIONS], "tecnologia"),
+      { kind: "select", id: "collection", label: "Coleção", options: COLLECTION_FIXED_OPTIONS, default: "all", dynamic: "collections" },
       slider("count", "Produtos a mostrar", 2, 8, "", 4),
       checkbox("price", "Mostrar preço", true),
       ...appearance(),
@@ -254,7 +252,7 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
   {
     id: "logo",
     label: "Logo e nome",
-    fields: [text("storeName", "Nome da loja", "Minha loja", 40), slider("logoWidth", "Largura máxima do logo", 60, 320, "px", 180, 2)],
+    fields: [text("storeName", "Nome da loja", "Minha loja", 40)],
   },
   { id: "colors", label: "Cores", fields: [colorScheme("defaultScheme", "Esquema de cores padrão", "claro")] },
   {
@@ -286,11 +284,6 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
     ],
   },
   {
-    id: "animations",
-    label: "Animações",
-    fields: [checkbox("animations", "Ativar animações", true), select("animationSpeed", "Velocidade", opt(["slow", "Lenta"], ["normal", "Normal"], ["fast", "Rápida"]), "normal")],
-  },
-  {
     id: "products",
     label: "Cartões de produto",
     fields: [
@@ -299,12 +292,10 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
       slider("installments", "Parcelas sem juros mostradas", 0, 12, "x", 0),
     ],
   },
-  {
-    id: "cart",
-    label: "Carrinho",
-    fields: [segmented("cartType", "Tipo", opt(["drawer", "Gaveta lateral"], ["page", "Página"]), "drawer"), checkbox("cartNote", "Pedir observação do pedido", false)],
-  },
 ];
+
+/** Campos que saíram do editor porque a loja não os desenha. Temas gravados antes ainda podem tê-los: eles são ignorados. */
+export const RETIRED_SETTINGS = ["logoWidth", "animations", "animationSpeed", "cartType", "cartNote"];
 
 export const DEFAULT_COPY: Record<string, string> = {
   addToCart: "Adicionar ao carrinho",

@@ -23,11 +23,8 @@ const MESSAGE_MAX = 500
 const TIME_ZONE = "America/Sao_Paulo"
 
 /** Catálogo próprio de exemplo. Não copia nenhum tema de terceiros. */
-export const CATALOG = [
-  { id: "c1", name: "Aurora", author: "Estúdio Exemplo" },
-  { id: "c2", name: "Norte", author: "Estúdio Exemplo" },
-  { id: "c3", name: "Vale", author: "Estúdio Exemplo" },
-]
+// Por enquanto só existe o tema Medusa, que é a vitrine original da loja.
+export const CATALOG = [{ id: "medusa", name: "Medusa", author: "Medusa" }]
 
 export type ThemeMeta = {
   id: string
@@ -122,7 +119,7 @@ class ThemaModuleService extends MedusaService({
       await this.createThemaThemes(
         [
           {
-            name: "Tema padrão",
+            name: "Medusa",
             role: "main",
             version_label: "v1",
             source: "own",

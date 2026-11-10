@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import type { ThemeContent } from "../../../../lib/thema/types"
 import { ThemaError, errorText, themaApi, type ThemeMeta } from "../../../lib/thema/api"
+import { StoreCollectionsContext } from "./store-collections"
 
 /** Carrega o tema e o conteúdo e entrega a quem desenha a tela. Cuida de carregando, erro e tema que não existe. */
 export const ThemeLoader = ({
@@ -12,7 +13,7 @@ export const ThemeLoader = ({
   themeId: string
   children: (data: { theme: ThemeMeta; content: ThemeContent }) => ReactNode
 }) => {
-  const [data, setData] = useState<{ theme: ThemeMeta; content: ThemeContent } | null>(null)
+  const [data, setData] = useState<{ theme: ThemeMeta; content: ThemeContent; collections: { handle: string; title: string }[] } | null>(null)
   const [error, setError] = useState<{ text: string; notFound: boolean } | null>(null)
 
   const load = useCallback(async () => {
@@ -58,5 +59,5 @@ export const ThemeLoader = ({
     )
   }
 
-  return <>{children(data)}</>
+  return <StoreCollectionsContext.Provider value={data.collections}>{children(data)}</StoreCollectionsContext.Provider>
 }

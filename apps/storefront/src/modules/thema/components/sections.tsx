@@ -130,6 +130,16 @@ const Wrap = ({
 async function FeaturedCollection({ section, props }: { section: ThemaSection; props: Props }) {
   const s = section.settings
   const handle = text(s.collection)
+  // "Todas as coleções": uma faixa por coleção da loja, com o nome da coleção como título, igual à vitrine original.
+  if (handle === "all") {
+    return (
+      <>
+        {props.collections.map((c) => (
+          <FeaturedCollection key={c.id} section={{ ...section, settings: { ...s, collection: c.handle, heading: c.title } }} props={props} />
+        ))}
+      </>
+    )
+  }
   const latest = handle === "latest"
   const collection = latest ? undefined : props.collections.find((c) => c.handle === handle)
   if (!latest && !collection) {
@@ -313,5 +323,12 @@ function renderSection(section: ThemaSection, props: Props) {
 
 /** Desenha as seções de um modelo de página do tema publicado. */
 export default function ThemaSections(props: Props) {
-  return props.sections.filter((section) => !section.hidden).map((section) => renderSection(section, props))
+  const gap = num(props.settings.sectionGap, 0)
+  return props.sections
+    .filter((section) => !section.hidden)
+    .map((section, i) => (
+      <div key={section.id} style={i > 0 && gap ? { marginTop: gap } : undefined}>
+        {renderSection(section, props)}
+      </div>
+    ))
 }

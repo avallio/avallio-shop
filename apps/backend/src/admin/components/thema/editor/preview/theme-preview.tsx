@@ -2,7 +2,8 @@ import { ArrowUturnLeft, ChatBubbleLeftRight, EyeSlash, ShieldCheck, SquaresPlus
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { schemeOf } from "../../../../../lib/thema/ops";
 import { parseRich } from "../../../../../lib/thema/richtext";
-import { COLLECTIONS, sectionDef } from "../../../../../lib/thema/schema";
+import { sectionDef } from "../../../../../lib/thema/schema";
+import { useStoreCollections } from "../store-collections";
 import { templateLabel } from "../../../../../lib/thema/templates";
 import type { Block, Ref, Section, Selection, ThemeContent } from "../../../../../lib/thema/types";
 import { safeHref } from "../../../../../lib/thema/url";
@@ -25,8 +26,6 @@ const FONTS = {
   serif: 'Georgia, "Times New Roman", serif',
   mono: 'ui-monospace, Menlo, Consolas, monospace',
 } as const;
-
-const SPEED = { slow: "400ms", normal: "200ms", fast: "100ms" } as const;
 
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" ? v : fallback);
 const num = (v: unknown, fallback = 0): number => (typeof v === "number" ? v : fallback);
@@ -237,15 +236,16 @@ function Slideshow({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
 
 function CollectionList({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
   const cols = Number(section.settings.columns) || 3;
+  const collections = useStoreCollections();
   return (
     <SectionFrame section={section} ctx={ctx}>
       <Inner section={section}>
         {str(section.settings.heading) ? <h2 className="tp-h2">{str(section.settings.heading)}</h2> : null}
         <div className="tp-grid" style={{ "--cols": cols } as CSSProperties}>
-          {COLLECTIONS.slice(0, cols === 4 ? 4 : 3).map((c, i) => (
-            <a key={c.value} className="tp-card" href={`/collections/${c.value}`}>
+          {collections.slice(0, cols === 4 ? 4 : 3).map((c, i) => (
+            <a key={c.handle} className="tp-card" href={`/collections/${c.handle}`}>
               <div className={`tp-ph tp-ph-${PLACEHOLDER_CYCLE[i % 4]}`} />
-              <p className="tp-card-title">{c.label}</p>
+              <p className="tp-card-title">{c.title}</p>
             </a>
           ))}
         </div>
@@ -256,8 +256,10 @@ function CollectionList({ section, ctx }: { section: Section; ctx: PreviewCtx })
 
 function FeaturedCollection({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
   const count = num(section.settings.count, 4);
+  const collections = useStoreCollections();
   const latest = section.settings.collection === "latest";
-  const label = latest ? "" : (COLLECTIONS.find((c) => c.value === section.settings.collection)?.label ?? "");
+  const all = section.settings.collection === "all";
+  const label = latest ? "" : all ? "Todas as coleções" : (collections.find((c) => c.handle === section.settings.collection)?.title ?? "");
   return (
     <SectionFrame section={section} ctx={ctx}>
       <Inner section={section}>
@@ -273,7 +275,7 @@ function FeaturedCollection({ section, ctx }: { section: Section; ctx: PreviewCt
           ))}
         </div>
         <p className="tp-center" style={{ marginTop: 24 }}>
-          <a className="tp-btn outline" href={latest ? "/store" : `/collections/${str(section.settings.collection)}`}>{ctx.content.copy.viewAll}{label ? `: ${label}` : ""}</a>
+          <a className="tp-btn outline" href={latest || all ? "/store" : `/collections/${str(section.settings.collection)}`}>{ctx.content.copy.viewAll}{label ? `: ${label}` : ""}</a>
         </p>
       </Inner>
     </SectionFrame>
@@ -506,15 +508,13 @@ export function ThemePreview({ ctx }: { ctx: PreviewCtx }) {
     "--tp-radius": `${num(s.cornerRadius, 8)}px`,
     "--tp-btn-radius": `${num(s.buttonRadius, 8)}px`,
     "--tp-btn-case": s.buttonUppercase ? "uppercase" : "none",
-    "--tp-logo-w": `${num(s.logoWidth, 180)}px`,
-    "--tp-speed": SPEED[(str(s.animationSpeed, "normal") as keyof typeof SPEED)] ?? SPEED.normal,
   } as CSSProperties;
 
   const body = content.templates[ctx.templateKey] ?? [];
   const outlineButtons = s.buttonStyle === "outline";
   return (
     <div
-      className={`tp-root${s.animations ? " tp-anim" : ""}${ctx.inspector && ctx.interactive ? " inspect" : ""}${outlineButtons ? " tp-outline-buttons" : ""}`}
+      className={`tp-root${ctx.inspector && ctx.interactive ? " inspect" : ""}${outlineButtons ? " tp-outline-buttons" : ""}`}
       style={vars}
     >
       {outlineButtons ? <style dangerouslySetInnerHTML={{ __html: ".tp-root.tp-outline-buttons .tp-btn:not(.outline){background:transparent;color:var(--s-btn-bg)}" }} /> : null}

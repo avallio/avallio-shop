@@ -14,9 +14,6 @@ body{background:var(--s-bg)}
 .tp-full{width:100%}
 .tp-root .tp-btn{display:inline-block;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;border:2px solid var(--s-btn-bg);border-radius:var(--tp-btn-radius);background:var(--s-btn-bg);color:var(--s-btn-text);text-transform:var(--tp-btn-case)}
 .tp-root .tp-btn.outline{background:transparent;color:var(--s-btn-bg)}
-.tp-anim .tp-btn,.tp-anim .tp-card{transition:transform var(--tp-speed) ease,box-shadow var(--tp-speed) ease}
-.tp-anim .tp-btn:hover{transform:translateY(-1px)}
-.tp-anim .tp-card:hover{transform:translateY(-2px)}
 .tp-rich a{text-decoration:underline}
 .tp-ph-blue{background:linear-gradient(135deg,#a9bdff,#4e72e6)}
 .tp-ph-green{background:linear-gradient(135deg,#c8f5a5,#4fa83d)}
@@ -28,7 +25,7 @@ body{background:var(--s-bg)}
 .tp-announce{text-align:center;font-size:.9em;padding:0 24px}
 .tp-announce a{text-decoration:none}
 .tp-header-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.tp-logo{font-family:var(--tp-font-heading);font-weight:var(--tp-heading-weight);font-size:1.4em;max-width:var(--tp-logo-w);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-logo{font-family:var(--tp-font-heading);font-weight:var(--tp-heading-weight);font-size:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tp-nav{display:flex;gap:20px;flex:1;flex-wrap:wrap}
 .tp-nav a{text-decoration:none}
 .tp-tools{display:flex;gap:12px;align-items:center}

@@ -139,7 +139,7 @@ export const themaApi = {
   publishTheme: (id: string) =>
     call<{ theme: ThemeMeta }>(`${BASE}/themes/${id}/publish`, { method: "POST", body: {} }),
   getContent: (id: string) =>
-    call<{ theme: ThemeMeta; content: ThemeContent }>(`${BASE}/themes/${id}/content`),
+    call<{ theme: ThemeMeta; content: ThemeContent; collections: { handle: string; title: string }[] }>(`${BASE}/themes/${id}/content`),
   saveContent: (id: string, baseVersion: number, content: ThemeContent, force = false) =>
     call<{ version: number; savedAt: string; content: ThemeContent }>(
       `${BASE}/themes/${id}/content`,

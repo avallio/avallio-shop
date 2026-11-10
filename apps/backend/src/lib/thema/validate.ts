@@ -1,6 +1,6 @@
 // Valida e normaliza o conteúdo do tema. É a barreira entre o navegador e a gravação:
 // o que vem do cliente nunca é confiável, então tudo é conferido aqui.
-import { DEFAULT_COPY, SETTINGS_GROUPS, blockDef, defaultsFor, isValueField, sectionDef } from "./schema";
+import { DEFAULT_COPY, RETIRED_SETTINGS, SETTINGS_GROUPS, blockDef, defaultsFor, isValueField, sectionDef } from "./schema";
 import { TEMPLATE_KEYS } from "./templates";
 import { isSafeImage, isSafeUrl } from "./url";
 import type { ColorScheme, Field, Group, Section, ThemeContent, Value, Values } from "./types";
@@ -11,6 +11,7 @@ const MAX_JSON = 400_000;
 const MAX_SECTIONS = 40;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+const HANDLE_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const CONTROL_RE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -30,6 +31,10 @@ function checkValue(f: Exclude<Field, { kind: "heading" }>, v: unknown, schemeId
       if (typeof v !== "string") return "precisa ser um texto";
       return isSafeUrl(v) ? null : "não é um endereço permitido (use caminho interno, http, https, mailto ou tel)";
     case "select":
+      if (typeof v !== "string") return "tem uma opção que não existe";
+      if (f.options.some((o) => o.value === v)) return null;
+      // Coleção da loja: o formato do identificador basta aqui; a existência é conferida pelo servidor ao salvar.
+      return f.dynamic === "collections" && HANDLE_RE.test(v) ? null : "tem uma opção que não existe";
     case "segmented":
       return typeof v === "string" && f.options.some((o) => o.value === v) ? null : "tem uma opção que não existe";
     case "slider":
@@ -53,7 +58,7 @@ function normalizeValues(fields: Field[], raw: unknown, where: string, schemeIds
     return defaultsFor(fields);
   }
   const known = new Set(fields.filter(isValueField).map((f) => f.id));
-  for (const k of Object.keys(raw)) if (!known.has(k)) errors.push(`${where}: o campo "${k}" não existe.`);
+  for (const k of Object.keys(raw)) if (!known.has(k) && !RETIRED_SETTINGS.includes(k)) errors.push(`${where}: o campo "${k}" não existe.`);
   const out: Values = {};
   for (const f of fields) {
     if (!isValueField(f)) continue;

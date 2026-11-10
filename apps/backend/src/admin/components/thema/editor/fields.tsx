@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { wrapSelection } from "../../../../lib/thema/richtext"
 import { IMAGE_PLACEHOLDERS, isValueField } from "../../../../lib/thema/schema"
 import { LINK_SUGGESTIONS } from "../../../../lib/thema/templates"
+import { useStoreCollections } from "./store-collections"
 import type { ColorScheme, Field, Value, Values } from "../../../../lib/thema/types"
 import { isSafeImage, isSafeUrl } from "../../../../lib/thema/url"
 
@@ -161,10 +162,12 @@ const SelectF = ({
   onChange: (v: string) => void
 }) => {
   const id = useId()
+  const collections = useStoreCollections()
+  const options = f.dynamic === "collections" ? [...f.options, ...collections.map((c) => ({ value: c.handle, label: c.title }))] : f.options
   return (
     <Row label={f.label} htmlFor={id}>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={clx(nativeControl, "h-8")}>
-        {f.options.map((o) => (
+        {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
