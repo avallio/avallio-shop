@@ -174,7 +174,8 @@ export const SECTION_DEFS: SectionDef[] = [
     label: "Newsletter",
     description: "Campo para o visitante deixar o e-mail.",
     icon: "mail",
-    allowedIn: ["template", "footer"],
+    // A loja ainda não desenha a newsletter (não há cadastro de e-mail), então o editor não a oferece.
+    allowedIn: [],
     fields: [
       text("heading", "Título", "Receba as novidades"),
       textarea("subheading", "Subtítulo", "Cadastre seu e-mail para saber dos lançamentos.", 200),

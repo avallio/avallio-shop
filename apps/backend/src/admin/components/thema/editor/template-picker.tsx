@@ -1,7 +1,10 @@
 import { ArrowLeft, ChevronDownMini, ChevronRightMini, DocumentText } from "@medusajs/icons"
 import { Button, Input, Popover, Text, clx } from "@medusajs/ui"
 import { useMemo, useRef, useState } from "react"
-import { TEMPLATES, templateLabel } from "../../../../lib/thema/templates"
+import { TEMPLATES as ALL_TEMPLATES, templateLabel } from "../../../../lib/thema/templates"
+
+// A loja só desenha a página inicial com o tema. As outras páginas ainda usam o layout atual, então não são oferecidas.
+const TEMPLATES = ALL_TEMPLATES.filter((t) => t.key === "index")
 
 interface Item {
   key: string

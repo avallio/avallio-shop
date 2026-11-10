@@ -64,8 +64,6 @@ export function buildSeedContent(): ThemeContent {
   ];
   icons.settings = { ...icons.settings, scheme: "suave" };
 
-  const newsletter = createSection("newsletter", id(), id);
-
   const footer = createSection("footer", id(), id);
   footer.blocks = [
     withSettings(createBlock("footer-link", id()), { label: "Trocas e devoluções", link: "/pages/trocas" }),
@@ -77,7 +75,7 @@ export function buildSeedContent(): ThemeContent {
   const templates: Record<string, Section[]> = {};
   for (const t of TEMPLATES) {
     if (t.key === "index") {
-      templates.index = [slideshow, collections, featured, richText, imageText, icons, newsletter];
+      templates.index = [slideshow, collections, featured, richText, imageText, icons];
     } else {
       templates[t.key] = [withSettings(createSection("main-content", id(), id), { heading: t.label })];
     }
