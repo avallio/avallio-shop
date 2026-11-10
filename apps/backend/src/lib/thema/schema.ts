@@ -68,7 +68,12 @@ export const SECTION_DEFS: SectionDef[] = [
     icon: "panel-top",
     allowedIn: ["header"],
     fixed: true,
-    fields: [checkbox("search", "Mostrar busca", true), checkbox("sticky", "Fixar no topo ao rolar", false), ...appearance()],
+    fields: [
+      segmented("logoPosition", "Posição do logo", opt(["left", "Esquerda"], ["center", "Centro"]), "center"),
+      checkbox("search", "Mostrar busca", true),
+      checkbox("sticky", "Fixar no topo ao rolar", false),
+      ...appearance(),
+    ],
     blocks: { types: ["menu-link"], max: 8 },
     defaultBlocks: ["menu-link", "menu-link", "menu-link"],
   },
@@ -107,7 +112,7 @@ export const SECTION_DEFS: SectionDef[] = [
     allowedIn: ["template"],
     fields: [
       text("heading", "Título", "Mais vendidos"),
-      select("collection", "Coleção", COLLECTIONS, "tecnologia"),
+      select("collection", "Coleção", [{ value: "latest", label: "Mais recentes da loja" }, ...COLLECTIONS], "tecnologia"),
       slider("count", "Produtos a mostrar", 2, 8, "", 4),
       checkbox("price", "Mostrar preço", true),
       ...appearance(),
@@ -212,6 +217,7 @@ export const BLOCK_DEFS: BlockDef[] = [
       segmented("mediaType", "Fundo", opt(["image", "Imagem"], ["color", "Cor"]), "image"),
       { ...image("image", "Imagem"), visibleWhen: { field: "mediaType", equals: "image" } },
       { ...colorScheme("scheme", "Esquema de cores", "escuro"), visibleWhen: { field: "mediaType", equals: "color" } },
+      text("eyebrow", "Texto acima do título", "", 40),
       text("heading", "Título", "Novidades da temporada", 80),
       richtext("body", "Texto", "Ofertas por tempo limitado.", 300),
       text("buttonLabel", "Texto do botão", "Ver ofertas", 40),
@@ -233,7 +239,14 @@ export const BLOCK_DEFS: BlockDef[] = [
     titleField: "title",
     fields: [text("title", "Título", "Título da coluna", 60), richtext("text", "Texto", "Descreva esta coluna.", 300), link("link", "Link")],
   },
-  { type: "footer-link", label: "Link do rodapé", icon: "link", titleField: "label", fields: [text("label", "Texto", "Contato", 30), link("link", "Link", "/")] },
+  {
+    type: "footer-link",
+    label: "Link do rodapé",
+    icon: "link",
+    titleField: "label",
+    // Links com o mesmo título de coluna ficam juntos. Vazio = uma coluna só, sem título.
+    fields: [text("label", "Texto", "Contato", 30), link("link", "Link", "/"), text("column", "Título da coluna", "", 30)],
+  },
 ];
 
 export const SETTINGS_GROUPS: SettingsGroupDef[] = [
@@ -275,6 +288,15 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
     id: "animations",
     label: "Animações",
     fields: [checkbox("animations", "Ativar animações", true), select("animationSpeed", "Velocidade", opt(["slow", "Lenta"], ["normal", "Normal"], ["fast", "Rápida"]), "normal")],
+  },
+  {
+    id: "products",
+    label: "Cartões de produto",
+    fields: [
+      checkbox("discountBadge", "Mostrar selo de desconto (% OFF)", false),
+      // 0 desliga. Só ligue com o mesmo número de parcelas sem juros que o pagamento oferece.
+      slider("installments", "Parcelas sem juros mostradas", 0, 12, "x", 0),
+    ],
   },
   {
     id: "cart",

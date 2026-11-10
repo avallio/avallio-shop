@@ -2,7 +2,7 @@ import { Container, Heading, Hint, Label, Skeleton, Switch, Text, toast } from "
 import { useEffect, useId, useState } from "react"
 import { errorText, themaApi } from "../../lib/thema/api"
 
-/** Liga e desliga o tema publicado na página inicial da loja. Salva na hora. */
+/** Liga e desliga o tema publicado na vitrine. Salva na hora. */
 export const HomeSwitch = () => {
   const [value, setValue] = useState<boolean | null>(null)
   const [saving, setSaving] = useState(false)
@@ -23,7 +23,7 @@ export const HomeSwitch = () => {
     try {
       const r = await themaApi.saveSettings({ homeFromTheme: next })
       setValue(r.store.homeFromTheme)
-      toast.success(next ? "A página inicial da loja passa a usar o tema publicado." : "A página inicial volta ao layout anterior.")
+      toast.success(next ? "A loja passa a usar o tema publicado." : "A loja volta ao layout anterior.")
     } catch (err) {
       toast.error(errorText(err))
     } finally {
@@ -40,10 +40,11 @@ export const HomeSwitch = () => {
       <Switch id={id} checked={value} disabled={saving} onCheckedChange={change} />
       <div className="flex flex-col gap-y-1">
         <Label htmlFor={id} size="small" weight="plus">
-          Usar o tema publicado na página inicial da loja
+          Usar o tema publicado na loja
         </Label>
         <Text size="small" className="text-ui-fg-subtle">
-          Desligado, a loja mostra o layout de sempre. Ligado, a página inicial mostra as seções do tema publicado.
+          Desligado, a loja mostra o layout de sempre. Ligado, a faixa de avisos, o cabeçalho, o rodapé, os cartões de produto e as
+          seções da página inicial seguem o tema publicado. Produto, carrinho e checkout continuam com o layout atual.
         </Text>
         <Hint>Depois de salvar um tema publicado, a loja mostra a mudança em até 1 minuto.</Hint>
       </div>

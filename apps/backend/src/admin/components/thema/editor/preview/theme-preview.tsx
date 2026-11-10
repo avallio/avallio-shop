@@ -169,15 +169,17 @@ function Header({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
     <SectionFrame section={section} ctx={ctx} className={section.settings.sticky ? "tp-sticky" : ""}>
       <Inner section={section}>
         <div className="tp-header-row">
-          <span className="tp-logo">{str(s.storeName, "Minha loja")}</span>
-          <nav className="tp-nav" aria-label="Menu da vitrine">
+          <span className="tp-logo" style={section.settings.logoPosition === "center" ? { order: 1, flex: 1, textAlign: "center" } : undefined}>
+            {str(s.storeName, "Minha loja")}
+          </span>
+          <nav className="tp-nav" aria-label="Menu da vitrine" style={section.settings.logoPosition === "center" ? { flex: "none" } : undefined}>
             {visible(section.blocks).map((b) => (
               <BlockBox key={b.id} block={b} ctx={ctx}>
                 <a href={safeHref(str(b.settings.link))}>{str(b.settings.label)}</a>
               </BlockBox>
             ))}
           </nav>
-          <div className="tp-tools">
+          <div className="tp-tools" style={section.settings.logoPosition === "center" ? { order: 2 } : undefined}>
             {section.settings.search ? <input className="tp-search" placeholder={ctx.content.copy.searchPlaceholder} aria-label="Buscar" readOnly /> : null}
             <a href="/cart">{ctx.content.copy.cartLabel}</a>
           </div>
@@ -215,6 +217,7 @@ function Slideshow({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
             </div>
             <div className={`tp-slide-body ${st.align === "center" ? "center" : ""}`}>
               <div className="tp-page">
+                {str(st.eyebrow) ? <p style={{ textTransform: "uppercase", letterSpacing: "0.2em", fontSize: "0.75em", marginBottom: 12 }}>{str(st.eyebrow)}</p> : null}
                 <h2>{str(st.heading)}</h2>
                 <p><Rich text={str(st.body)} /></p>
                 <Button label={str(st.buttonLabel)} href={str(st.buttonLink)} />
@@ -253,7 +256,8 @@ function CollectionList({ section, ctx }: { section: Section; ctx: PreviewCtx })
 
 function FeaturedCollection({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
   const count = num(section.settings.count, 4);
-  const label = COLLECTIONS.find((c) => c.value === section.settings.collection)?.label ?? "";
+  const latest = section.settings.collection === "latest";
+  const label = latest ? "" : (COLLECTIONS.find((c) => c.value === section.settings.collection)?.label ?? "");
   return (
     <SectionFrame section={section} ctx={ctx}>
       <Inner section={section}>
@@ -269,7 +273,7 @@ function FeaturedCollection({ section, ctx }: { section: Section; ctx: PreviewCt
           ))}
         </div>
         <p className="tp-center" style={{ marginTop: 24 }}>
-          <a className="tp-btn outline" href={`/collections/${str(section.settings.collection)}`}>{ctx.content.copy.viewAll}{label ? `: ${label}` : ""}</a>
+          <a className="tp-btn outline" href={latest ? "/store" : `/collections/${str(section.settings.collection)}`}>{ctx.content.copy.viewAll}{label ? `: ${label}` : ""}</a>
         </p>
       </Inner>
     </SectionFrame>
@@ -428,18 +432,33 @@ function MainContent({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
   );
 }
 
+/** Agrupa os links do rodapé pelo título de coluna, na ordem em que cada coluna aparece. */
+function footerColumns(blocks: Block[]): { title: string; links: Block[] }[] {
+  const cols: { title: string; links: Block[] }[] = [];
+  for (const b of blocks) {
+    const title = str(b.settings.column);
+    const col = cols.find((c) => c.title === title);
+    if (col) col.links.push(b);
+    else cols.push({ title, links: [b] });
+  }
+  return cols;
+}
+
 function Footer({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
   return (
     <SectionFrame section={section} ctx={ctx}>
       <Inner section={section}>
         <div className="tp-footer-row">
-          <nav className="tp-footer-links" aria-label="Links do rodapé">
-            {visible(section.blocks).map((b) => (
-              <BlockBox key={b.id} block={b} ctx={ctx}>
-                <a href={safeHref(str(b.settings.link))}>{str(b.settings.label)}</a>
-              </BlockBox>
-            ))}
-          </nav>
+          {footerColumns(visible(section.blocks)).map((col) => (
+            <nav key={col.title || "_"} className="tp-footer-links" aria-label={col.title || "Links do rodapé"} style={col.title ? { flexDirection: "column", gap: 8 } : undefined}>
+              {col.title ? <strong>{col.title}</strong> : null}
+              {col.links.map((b) => (
+                <BlockBox key={b.id} block={b} ctx={ctx}>
+                  <a href={safeHref(str(b.settings.link))}>{str(b.settings.label)}</a>
+                </BlockBox>
+              ))}
+            </nav>
+          ))}
           <p className="tp-copy">{str(section.settings.copyright)}</p>
         </div>
       </Inner>

@@ -1,5 +1,5 @@
 import { sdk } from "@lib/config"
-import type { ThemaPublished } from "@modules/thema/types"
+import type { ThemaContent, ThemaPublished } from "@modules/thema/types"
 
 /** Tema publicado na loja. Sem tema ou sem API, devolve null e a home segue como está. */
 export const getPublishedTheme = async (): Promise<ThemaPublished | null> => {
@@ -10,4 +10,10 @@ export const getPublishedTheme = async (): Promise<ThemaPublished | null> => {
     })
     .then(({ published }) => published)
     .catch(() => null)
+}
+
+/** Conteúdo do tema publicado, só quando a loja liga o tema em Thema > Preferências. Senão null e a vitrine segue como está. */
+export const getActiveTheme = async (): Promise<ThemaContent | null> => {
+  const published = await getPublishedTheme()
+  return published?.homeFromTheme ? published.content : null
 }

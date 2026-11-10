@@ -1,13 +1,15 @@
 import { z } from "@medusajs/framework/zod"
 
-// Cria um tema novo a partir de uma cópia ou do catálogo. Exatamente um dos dois.
+// Cria um tema novo a partir de uma cópia, do catálogo ou de um pacote importado. Exatamente um dos três.
 export const PostThemaThemeSchema = z
   .strictObject({
     duplicateFrom: z.string().min(1).max(100).optional(),
     catalogId: z.string().min(1).max(100).optional(),
+    // O theme.json inteiro, lido do zip no painel. Envelope e conteúdo são conferidos no serviço.
+    import: z.record(z.string(), z.unknown()).optional(),
   })
-  .refine((b) => Boolean(b.duplicateFrom) !== Boolean(b.catalogId), {
-    message: "Informe duplicateFrom ou catalogId, só um dos dois.",
+  .refine((b) => [b.duplicateFrom, b.catalogId, b.import].filter(Boolean).length === 1, {
+    message: "Informe duplicateFrom, catalogId ou import, só um dos três.",
   })
 
 // A forma do conteúdo (seções, blocos, links, limites) é conferida em src/lib/thema/validate.ts, no serviço.

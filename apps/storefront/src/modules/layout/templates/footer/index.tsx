@@ -1,11 +1,18 @@
 import { getT } from "@lib/i18n/server"
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
+import { getActiveTheme } from "@lib/data/thema";
+import ThemaFooter from "@modules/thema/components/footer";
 import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 
 export default async function Footer() {
+  const theme = await getActiveTheme()
+  if (theme) {
+    return <ThemaFooter theme={theme} />
+  }
+
   const t = getT()
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),

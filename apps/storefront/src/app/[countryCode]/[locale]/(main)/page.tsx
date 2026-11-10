@@ -104,6 +104,8 @@ export default async function Home(props: {
         <ThemaSections
           sections={thema.content.templates.index ?? []}
           colorSchemes={thema.content.colorSchemes}
+          settings={thema.content.settings}
+          copy={thema.content.copy}
           collections={collections}
           region={region}
         />

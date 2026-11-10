@@ -2,7 +2,7 @@ import { createStep, StepResponse } from "@medusajs/framework/workflows-sdk"
 import { THEMA_MODULE } from "../../modules/thema"
 import ThemaModuleService from "../../modules/thema/service"
 
-export type CreateThemaThemeInput = { duplicateFrom?: string; catalogId?: string }
+export type CreateThemaThemeInput = { duplicateFrom?: string; catalogId?: string; import?: Record<string, unknown> }
 
 export const createThemaThemeStep = createStep(
   "create-thema-theme",

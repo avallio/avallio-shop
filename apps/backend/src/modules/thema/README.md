@@ -25,7 +25,7 @@ Regras garantidas pelo banco: no máximo **um** tema publicado (índice único p
 | Método e caminho | O que faz |
 |---|---|
 | `GET /themes` | Temas, catálogo, acesso à loja e modo privado. No primeiro acesso cria o tema padrão. |
-| `POST /themes` | Cria a partir de `duplicateFrom` (id) ou `catalogId`. |
+| `POST /themes` | Cria a partir de `duplicateFrom` (id), `catalogId` ou `import` (o `theme.json` de um zip). |
 | `DELETE /themes/:id` | Exclui um rascunho. |
 | `POST /themes/:id/publish` | Publica um rascunho. |
 | `GET /themes/:id/content` | Conteúdo do tema para o editor. |
@@ -37,6 +37,20 @@ O corpo de `POST /themes/:id/content` aceita até 5 MB, o mesmo teto do checkout
 
 Erros de regra voltam como `400` com a mensagem `código: texto` (por exemplo `thema_limit_reached: ...`). O conflito de versão é `409`: o Medusa troca a mensagem dos conflitos por um texto genérico, então o painel reconhece pelo status.
 
+## Pacote zip
+
+Na tela Temas, **Importar tema** recebe um zip e **Baixar zip** (menu "…" de cada tema) gera um. O zip tem só um `theme.json` (`src/lib/thema/package.ts`):
+
+```json
+{ "format": "avallio-thema", "formatVersion": 1, "name": "Meu tema", "versionLabel": "v1", "content": { ... } }
+```
+
+- O `theme.json` pode estar na raiz ou dentro de uma única pasta (o "Compactar" do Windows cria essa pasta).
+- O zip é aberto no painel (`src/admin/lib/thema/zip.ts`, com `fflate`). O servidor nunca descompacta nada: recebe o JSON e passa pelo mesmo `validateContent` do editor.
+- Zip com código (`.tsx`, `.js`) é recusado: tema aqui é dado, não código.
+- Importado entra sempre como rascunho, conta no limite de 20 temas e não muda a loja até ser publicado.
+- `formatVersion` mais novo que o da loja é recusado. Campos que faltam (temas de antes de um campo existir) recebem o valor padrão do esquema, então campo novo sempre precisa de padrão.
+
 ## Código compartilhado
 
 `src/lib/thema` é código puro (sem dependências de servidor) usado pelo backend **e** pelo painel: tipos, esquema do tema, operações sobre o conteúdo, histórico de desfazer, validação e o conteúdo inicial.
@@ -47,13 +61,13 @@ Erros de regra voltam como `400` com a mensagem `código: texto` (por exemplo `t
 
 ## Variáveis de ambiente
 
-Nenhuma variável de ambiente. A página inicial usa o tema publicado quando a opção **Usar o tema publicado na página inicial** está ligada em Thema > Preferências (`homeFromTheme` nas configurações da loja). Desligada, ou sem tema, a home segue com o layout atual.
+Nenhuma variável de ambiente. A vitrine usa o tema publicado quando a opção **Usar o tema publicado na loja** está ligada em Thema > Preferências (`homeFromTheme` nas configurações da loja). Desligada, ou sem tema, a loja segue com o layout atual.
 
 ## Vitrine
 
 `GET /store/thema` entrega o tema publicado (sem senha nem configurações da loja). Exige a chave publicável no cabeçalho, como o resto da API da loja. O storefront lê em `apps/storefront/src/lib/data/thema.ts` e desenha em `apps/storefront/src/modules/thema/components/sections.tsx`.
 
-Desenhados por enquanto na home: carrossel (só o primeiro slide), lista de coleções, coleção em destaque, texto rico, mídia com texto, texto com ícones (sem ícones), múltiplas colunas. Não desenhados: newsletter, cabeçalho e rodapé do tema e CSS personalizado.
+Com a opção ligada, a vitrine desenha: faixa de avisos, cabeçalho (nome da loja, posição do logo, links, busca, fixar no topo, cores) e rodapé (links em colunas, direitos) em todas as páginas; fontes, tamanho do texto e peso dos títulos; selo de desconto e parcelas nos cartões de produto; e na home o carrossel (só o primeiro slide), lista de coleções, coleção em destaque (inclusive "mais recentes"), texto rico, mídia com texto, texto com ícones e múltiplas colunas. Não desenhados: newsletter (não há cadastro de e-mail) e CSS personalizado das seções.
 
 ## Eventos
 
@@ -66,5 +80,6 @@ Nenhum emitido por enquanto.
 ## O que ainda não existe
 
 - A medição de desempenho (LCP, INP, CLS) não está ligada: a tela mostra "sem dados".
-- A vitrine desenha só a home e só com `THEMA_HOME=on`. As páginas de produto, coleção e conteúdo ainda usam o layout atual.
-- Criar tema em branco, baixar e importar zip e atualização de versão de tema.
+- As seções do corpo das páginas de produto, coleção, carrinho e conteúdo ainda usam o layout atual (cabeçalho e rodapé já seguem o tema).
+- Imagens dentro do zip: imagens do tema continuam como endereços `https`.
+- Criar tema em branco e atualização de versão de tema.

@@ -132,7 +132,7 @@ const BASE = "/admin/thema"
 
 export const themaApi = {
   overview: () => call<Overview>(`${BASE}/themes`),
-  createTheme: (input: { duplicateFrom?: string; catalogId?: string }) =>
+  createTheme: (input: { duplicateFrom?: string; catalogId?: string; import?: Record<string, unknown> }) =>
     call<{ theme: ThemeMeta }>(`${BASE}/themes`, { method: "POST", body: input }),
   deleteTheme: (id: string) =>
     call<{ deleted: boolean; theme: ThemeMeta }>(`${BASE}/themes/${id}`, { method: "DELETE" }),

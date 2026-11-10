@@ -1,4 +1,6 @@
 import {
+  ArrowDownTray,
+  ArrowUpTray,
   EllipsisHorizontal,
   Photo,
   Plus,
@@ -17,16 +19,18 @@ import {
   Text,
   toast,
 } from "@medusajs/ui"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import {
   errorText,
   themaApi,
+  ThemaError,
   type CatalogItem,
   type Overview,
   type ThemeMeta,
 } from "../../lib/thema/api"
 import { formatWhen } from "../../lib/thema/format"
+import { downloadThemeZip, readThemeZip } from "../../lib/thema/zip"
 import { AccessMenu } from "./access-menu"
 
 function useOverview() {
@@ -49,13 +53,14 @@ function useOverview() {
   return { data, error, reload: load }
 }
 
-/** Menu "…" de um tema: Duplicar e, nos rascunhos, Excluir. */
+/** Menu "…" de um tema: Duplicar, Baixar zip e, nos rascunhos, Excluir. */
 const ThemeMenu = ({
   theme,
   atLimit,
   busy,
   onDark,
   onDuplicate,
+  onDownload,
   onDelete,
 }: {
   theme: ThemeMeta
@@ -64,6 +69,7 @@ const ThemeMenu = ({
   /** Sobre o cartão escuro do tema publicado: o ícone precisa de cor clara. */
   onDark?: boolean
   onDuplicate: () => void
+  onDownload: () => void
   onDelete?: () => void
 }) => (
   <DropdownMenu>
@@ -86,6 +92,10 @@ const ThemeMenu = ({
       >
         <SquaresPlus className="text-ui-fg-subtle" />
         {atLimit ? "Duplicar (limite de temas atingido)" : "Duplicar"}
+      </DropdownMenu.Item>
+      <DropdownMenu.Item className="gap-x-2" onClick={onDownload}>
+        <ArrowDownTray className="text-ui-fg-subtle" />
+        Baixar zip
       </DropdownMenu.Item>
       {onDelete && (
         <>
@@ -123,6 +133,7 @@ export const ThemesView = () => {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [publishing, setPublishing] = useState<ThemeMeta | null>(null)
   const [deleting, setDeleting] = useState<ThemeMeta | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   if (error && !data) {
     return (
@@ -176,6 +187,22 @@ export const ThemesView = () => {
       return `“${theme.name}” foi adicionado aos rascunhos.`
     })
 
+  const importZip = (file: File) =>
+    run("import", async () => {
+      const pkg = (await readThemeZip(file).catch((e: Error) => {
+        throw new ThemaError("unknown", e.message)
+      })) as Record<string, unknown>
+      const { theme } = await themaApi.createTheme({ import: pkg })
+      return `“${theme.name}” foi importado para os rascunhos.`
+    })
+
+  const download = (t: ThemeMeta) =>
+    run(`zip-${t.id}`, async () => {
+      const { content } = await themaApi.getContent(t.id)
+      downloadThemeZip(t.name, t.versionLabel, content)
+      return `Baixamos “${t.name}” em zip.`
+    })
+
   const publish = (t: ThemeMeta) =>
     run(t.id, async () => {
       const { theme } = await themaApi.publishTheme(t.id)
@@ -190,7 +217,31 @@ export const ThemesView = () => {
 
   return (
     <div className="flex flex-col gap-y-3">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-x-2">
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".zip,application/zip"
+          className="hidden"
+          aria-label="Arquivo zip do tema"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ""
+            if (file) {
+              void importZip(file)
+            }
+          }}
+        />
+        <Button
+          size="small"
+          variant="secondary"
+          disabled={atLimit}
+          isLoading={busyId === "import"}
+          onClick={() => fileInput.current?.click()}
+        >
+          <ArrowUpTray />
+          {atLimit ? "Importar (limite de temas atingido)" : "Importar tema"}
+        </Button>
         <AccessMenu store={store} onChanged={reload} />
       </div>
 
@@ -226,9 +277,10 @@ export const ThemesView = () => {
           <ThemeMenu
             theme={main}
             atLimit={atLimit}
-            busy={busyId === main.id}
+            busy={busyId === main.id || busyId === `zip-${main.id}`}
             onDark
             onDuplicate={() => duplicate(main)}
+            onDownload={() => download(main)}
           />
         </Container>
       ) : (
@@ -298,8 +350,9 @@ export const ThemesView = () => {
                     <ThemeMenu
                       theme={t}
                       atLimit={atLimit}
-                      busy={busyId === t.id}
+                      busy={busyId === t.id || busyId === `zip-${t.id}`}
                       onDuplicate={() => duplicate(t)}
+                      onDownload={() => download(t)}
                       onDelete={() => setDeleting(t)}
                     />
                   </div>

@@ -7,6 +7,7 @@ import {
   MedusaError,
   MedusaService,
 } from "@medusajs/framework/utils"
+import { readPackage } from "../../lib/thema/package"
 import { buildSeedContent, cloneContent } from "../../lib/thema/seed"
 import type { ThemeContent } from "../../lib/thema/types"
 import { validateContent } from "../../lib/thema/validate"
@@ -192,10 +193,10 @@ class ThemaModuleService extends MedusaService({
     return row
   }
 
-  /** Cria um tema a partir de uma cópia ou do catálogo. Respeita o limite de temas. */
+  /** Cria um tema a partir de uma cópia, do catálogo ou de um pacote importado. Respeita o limite de temas. */
   @InjectManager()
   async createTheme(
-    input: { duplicateFrom?: string; catalogId?: string },
+    input: { duplicateFrom?: string; catalogId?: string; import?: Record<string, unknown> },
     @MedusaContext() sharedContext: Context = {}
   ) {
     return await this.createTheme_(input, sharedContext)
@@ -203,7 +204,7 @@ class ThemaModuleService extends MedusaService({
 
   @InjectTransactionManager()
   protected async createTheme_(
-    input: { duplicateFrom?: string; catalogId?: string },
+    input: { duplicateFrom?: string; catalogId?: string; import?: Record<string, unknown> },
     @MedusaContext() sharedContext: Context = {}
   ) {
     await this.ensureSeed(sharedContext)
@@ -213,7 +214,24 @@ class ThemaModuleService extends MedusaService({
     }
 
     let data: Record<string, unknown>
-    if (input.duplicateFrom) {
+    if (input.import) {
+      // Importado entra sempre como rascunho e só se o conteúdo passar na mesma validação do editor.
+      const pkg = readPackage(input.import)
+      if (!pkg.ok) {
+        fail(MedusaError.Types.INVALID_DATA, "thema_invalid_content", (pkg as { error: string }).error)
+      }
+      const { name, versionLabel, content } = pkg as Extract<ReturnType<typeof readPackage>, { ok: true }>
+      const checked = validateContent(content)
+      if (!checked.ok) {
+        fail(MedusaError.Types.INVALID_DATA, "thema_invalid_content", checked.errors.slice(0, 5).join(" | "))
+      }
+      data = {
+        name,
+        version_label: versionLabel,
+        source: "own",
+        content: (checked as { ok: true; content: ThemeContent }).content,
+      }
+    } else if (input.duplicateFrom) {
       const source = await this.findTheme(input.duplicateFrom, sharedContext)
       data = {
         name: `Cópia de ${source.name}`,

@@ -34,10 +34,11 @@ export default defineMiddlewares({
       bodyParser: { sizeLimit: '5mb' },
       middlewares: [validateAndTransformBody(PostCheckoutSettingsSchema)],
     },
-    // Módulo Thema.
+    // Módulo Thema. A importação manda o tema inteiro, por isso o mesmo teto do conteúdo.
     {
       methods: ['POST'],
       matcher: '/admin/thema/themes',
+      bodyParser: { sizeLimit: '5mb' },
       middlewares: [validateAndTransformBody(PostThemaThemeSchema)],
     },
     // O conteúdo de um tema pode ter logos e CSS grandes. 5 MB é o mesmo teto do checkout.
