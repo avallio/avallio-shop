@@ -102,6 +102,17 @@ export const Help = () => (
       ))}
     </Block>
 
+    <Block title="Tema Avallio, exportação e código">
+      <List
+        items={[
+          "O tema “Avallio”, no catálogo, é a página inicial completa da loja: destaque de abertura, benefícios, categorias, grades de produtos, banners, história, avaliações, perguntas frequentes e newsletter. Cada seção é editável.",
+          "Nas imagens, “Foto do produto N” usa a foto do N-ésimo produto mais recente da loja. Na pré-visualização aparece um degradê com etiqueta; na loja, a foto de verdade.",
+          "No menu “…” do editor, “Exportar tema (zip)” e “Exportar theme.json” baixam o que está na tela, salvo ou não. O zip volta pela tela Temas em “Importar tema”.",
+          "Na tela Código há duas abas: o theme.json inteiro e o CSS da loja, que vale para a vitrine toda. Cada seção também tem um campo de CSS só dela, e a seção “HTML personalizado” aceita um trecho de HTML (scripts e eventos são removidos).",
+        ]}
+      />
+    </Block>
+
     <Block title="O que este editor não faz">
       <P>
         Ele trabalha com o formato de tema deste módulo. Não abre temas Liquid de terceiros, não tem incorporações de

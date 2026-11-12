@@ -48,15 +48,25 @@ const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "tema"
 
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /** Baixa o tema como zip com um theme.json na raiz, pronto para importar de novo. */
 export function downloadThemeZip(name: string, versionLabel: string | null, content: ThemeContent) {
   const json = JSON.stringify(buildPackage(name, versionLabel, content), null, 2)
   const zip = zipSync({ [PACKAGE_FILE]: strToU8(json) }, { level: 6 })
   // zipSync sempre devolve um Uint8Array sobre ArrayBuffer comum; o cast só ajusta o tipo do TS 5.7+.
-  const url = URL.createObjectURL(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }))
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `${slug(name)}.zip`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadBlob(new Blob([zip as Uint8Array<ArrayBuffer>], { type: "application/zip" }), `${slug(name)}.zip`)
+}
+
+/** Baixa só o theme.json, para editar fora do painel ou guardar em controle de versão. */
+export function downloadThemeJson(name: string, versionLabel: string | null, content: ThemeContent) {
+  const json = JSON.stringify(buildPackage(name, versionLabel, content), null, 2)
+  downloadBlob(new Blob([json], { type: "application/json" }), `${slug(name)}.theme.json`)
 }

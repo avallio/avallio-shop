@@ -28,7 +28,9 @@ import { BLOCK_DEFS, sectionDef, sectionsAllowedIn } from "../../../../lib/thema
 import { templateLabel } from "../../../../lib/thema/templates"
 import type { ColorScheme, Group, Ref, Selection, ThemeContent, Value } from "../../../../lib/thema/types"
 import { validateContent } from "../../../../lib/thema/validate"
-import { ThemaError, errorText, themaApi } from "../../../lib/thema/api"
+import { STOREFRONT_URL, ThemaError, errorText, newPreviewToken, themaApi } from "../../../lib/thema/api"
+import { downloadThemeJson, downloadThemeZip } from "../../../lib/thema/zip"
+import { LivePreviewFrame } from "./preview/live-preview-frame"
 import { AddPicker, ConfirmPrompt, CopyDialog, SchemeDialog, ShortcutsDialog, ThreeWayPrompt } from "./dialogs"
 import { PreviewFrame } from "./preview/preview-frame"
 import type { PreviewCtx } from "./preview/theme-preview"
@@ -83,6 +85,24 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
   const [scrollTo, setScrollTo] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
+
+  // ---- prévia ao vivo: a loja de verdade desenha o rascunho (só a página inicial, que é o que a vitrine desenha) ----
+  const previewToken = useRef(newPreviewToken())
+  const [previewVersion, setPreviewVersion] = useState(0)
+  const [previewError, setPreviewError] = useState(false)
+  const live = Boolean(STOREFRONT_URL) && templateKey === "index" && !previewError
+  useEffect(() => {
+    if (!live || !validation.ok) {
+      return
+    }
+    const timer = setTimeout(() => {
+      themaApi
+        .savePreview(previewToken.current, validation.content)
+        .then(() => setPreviewVersion((v) => v + 1))
+        .catch(() => setPreviewError(true)) // sem rascunho na loja, vale a prévia desenhada pelo painel
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [live, validation])
 
   // Seleção que ainda existe (desfazer pode ter removido o item).
   const sel = useMemo(() => {
@@ -467,6 +487,15 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
         onShortcuts={() => setDialog({ t: "shortcuts" })}
         onCopy={() => setDialog({ t: "copy" })}
         onOpenCode={() => leaveTo(`/thema/temas/${themeId}/codigo`)}
+        onExport={(format) => {
+          // Exporta o que está na tela, salvo ou não. O servidor confere tudo de novo na importação.
+          if (format === "zip") {
+            downloadThemeZip(themeName, null, content)
+          } else {
+            downloadThemeJson(themeName, null, content)
+          }
+          toast.success(dirty ? "Tema exportado com as alterações não salvas." : "Tema exportado.")
+        }}
       />
 
       <div className="relative flex min-h-0 flex-1 gap-2 p-2">
@@ -505,7 +534,25 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
           aria-label="Pré-visualização"
           className="bg-ui-bg-base shadow-elevation-card-rest min-w-0 flex-1 overflow-hidden rounded-lg"
         >
-          <PreviewFrame ctx={previewCtx} mobile={mobile} onKeyDown={(e) => keyRef.current(e)} scrollToSectionId={scrollTo} />
+          {live && previewVersion > 0 ? (
+            <LivePreviewFrame
+              token={previewToken.current}
+              templateKey={templateKey}
+              mobile={mobile}
+              version={previewVersion}
+              inspector={inspector}
+              selection={sel}
+              onSelect={(s) => select(s)}
+              onKeyDown={(e) => keyRef.current(e)}
+              scrollToSectionId={scrollTo}
+            />
+          ) : live ? (
+            <div role="status" aria-busy="true" className="text-ui-fg-subtle flex h-full items-center justify-center">
+              <span className="txt-small">Carregando a loja…</span>
+            </div>
+          ) : (
+            <PreviewFrame ctx={previewCtx} mobile={mobile} onKeyDown={(e) => keyRef.current(e)} scrollToSectionId={scrollTo} />
+          )}
         </main>
 
         {sel ? (

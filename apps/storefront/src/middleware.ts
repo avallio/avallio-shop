@@ -60,7 +60,7 @@ async function getRegionMap(cacheId: string) {
           regionMapCache.regionMapUpdated = Date.now()
         }
       }
-    } catch (e) {
+    } catch {
       // Graceful fallback: prevent 504 timeout when Medusa backend is cold or initializing
       console.warn("Middleware: backend unreachable or timed out, using fallback region")
     }

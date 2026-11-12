@@ -24,7 +24,7 @@ Regras garantidas pelo banco: no máximo **um** tema publicado (índice único p
 
 | Método e caminho | O que faz |
 |---|---|
-| `GET /themes` | Temas, catálogo, acesso à loja e modo privado. No primeiro acesso cria o tema padrão. |
+| `GET /themes` | Temas, catálogo, acesso à loja e modo privado. No primeiro acesso cria o tema padrão (Avallio), já publicado e ligado na loja. |
 | `POST /themes` | Cria a partir de `duplicateFrom` (id), `catalogId` ou `import` (o `theme.json` de um zip). |
 | `DELETE /themes/:id` | Exclui um rascunho. |
 | `POST /themes/:id/publish` | Publica um rascunho. |
@@ -61,7 +61,7 @@ Na tela Temas, **Importar tema** recebe um zip e **Baixar zip** (menu "…" de c
 
 ## Variáveis de ambiente
 
-Nenhuma variável de ambiente. A vitrine usa o tema publicado quando a opção **Usar o tema publicado na loja** está ligada em Thema > Preferências (`homeFromTheme` nas configurações da loja). Desligada, ou sem tema, a loja segue com o layout atual.
+`STOREFRONT_URL` (opcional; sem ela vale o primeiro endereço de `STORE_CORS`): endereço da vitrine para a prévia ao vivo e os botões "Ver prévia" e "Abrir loja". A vitrine usa o tema publicado por padrão; a opção **Usar o tema publicado na loja**, em Thema > Preferências (`homeFromTheme`), desliga isso e a loja volta ao layout em código.
 
 ## Vitrine
 
@@ -76,6 +76,22 @@ Nenhum emitido por enquanto.
 ## Testes
 
 `integration-tests/http/thema.spec.ts`. No Windows o executor precisa de `DB_HOST=localhost`, `DB_USERNAME` e `DB_PASSWORD` (não existe `.env.test`). Com `DB_HOST` diferente de `localhost` o executor liga SSL e a conexão trava.
+
+## Tema Avallio, exportação e código
+
+- O catálogo tem dois temas: **Avallio** (página inicial completa: `hero`, `icons-with-text`, `category-list`, `product-grid`, `banner-pair`, `image-with-text`, `testimonials`, `faq`, `newsletter`) e **Medusa** (vitrine original). `src/lib/thema/seed.ts` monta os dois; `npx medusa exec ./src/scripts/publish-avallio-theme.ts` cria, publica e liga o Avallio na loja.
+- Campos de imagem aceitam `product:N` (foto do N-ésimo produto mais recente da loja), além de `ph:*` e `https`.
+- Exportação: menu "…" do editor e tela Código baixam o tema em zip ou `theme.json`, com o conteúdo da tela (salvo ou não).
+- Código: a tela Código tem abas `theme.json` e `CSS da loja` (`settings.customCss`, até 5 MB no total do tema e 5000 caracteres no CSS). Cada seção tem `css` próprio, aplicado em `#sec-<id>`. A seção `custom-html` aceita HTML, limpo por `src/lib/thema/html.ts` (cópia igual em `apps/storefront/src/modules/thema/sanitize-html.ts`).
+
+## Prévia ao vivo no editor
+
+Na página inicial, o quadro de pré-visualização do editor é a **vitrine de verdade** num iframe (`apps/storefront/src/app/[countryCode]/[locale]/(preview)/thema-preview`), não mais a imitação em HTML do painel (que continua valendo para os outros modelos de página).
+
+- O editor grava o que está na tela em `POST /admin/thema/preview` `{ token, content }` (400 ms depois de cada mudança, só se o conteúdo for válido). O rascunho fica em `thema_setting` com a chave `thema-preview:<token>`, some em 24 h e não passa pelo cache da loja.
+- A vitrine lê em `GET /store/thema/preview/:token` (chave publicável, `Cache-Control: no-store`) e desenha cabeçalho, seções e rodapé do rascunho.
+- A conversa entre painel e iframe é por `postMessage`, restrita ao endereço de cada lado: clique seleciona seção/bloco (`data-block-id`), e o painel manda realçar, rolar e recarregar (`router.refresh`, sem perder a rolagem).
+- O painel descobre o endereço da vitrine por `__STOREFRONT_URL__` (`medusa-config.ts`: `STOREFRONT_URL` ou o primeiro de `STORE_CORS`). Sem ele, ou se a gravação do rascunho falhar, o editor volta à prévia desenhada pelo painel.
 
 ## O que ainda não existe
 

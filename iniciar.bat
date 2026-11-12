@@ -123,7 +123,8 @@ echo  INICIANDO AVALLIO SHOP
 echo.
 echo  * Vitrine da Loja Storefront:   http://localhost:8000
 echo  * Painel Admin Avallio:         http://localhost:9000/app
-echo    - Modulo Checkout 2.0:        http://localhost:9000/app/checkout-2
+echo    - Modulo Checkout:            http://localhost:9000/app/checkout
+echo    - Dominio Personalizado:      http://localhost:9000/app/settings/domain
 echo  * API Backend:                  http://localhost:9000
 echo ============================================================
 echo.

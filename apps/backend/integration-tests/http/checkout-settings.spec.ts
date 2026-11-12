@@ -3,7 +3,7 @@ import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 
 jest.setTimeout(120 * 1000)
 
-const PATH = "/admin/checkout-2/settings"
+const PATH = "/admin/checkout/settings"
 const HEADER = "checkout-header-settings:v1"
 const FOOTER = "checkout-footer-settings:v1"
 const PAYMENTS = "checkout-payments:v1"

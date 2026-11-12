@@ -2,20 +2,8 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { MedusaError, Modules } from "@medusajs/framework/utils"
 import { verifyCustomDomainWorkflow } from "../../../../workflows/verify-custom-domain"
-
-async function resolveStore(scope: any) {
-  const storeService = scope.resolve(Modules.STORE)
-  const [store] = await storeService.listStores({}, { take: 1 })
-  if (!store) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      "Nenhuma loja encontrada para vincular o domínio."
-    )
-  }
-  return store
-}
+import { resolveStore } from "../helpers"
 
 /**
  * POST /admin/custom-domains/verify

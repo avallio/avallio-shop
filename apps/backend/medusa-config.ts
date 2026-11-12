@@ -72,6 +72,16 @@ module.exports = defineConfig({
   featureFlags: {
     translation: true,
   },
+  admin: {
+    vite: () => ({
+      define: {
+        // Endereço da vitrine, para o editor de temas mostrar a loja de verdade na pré-visualização.
+        __STOREFRONT_URL__: JSON.stringify(
+          process.env.STOREFRONT_URL || process.env.STORE_CORS?.split(',')[0]?.trim() || ''
+        ),
+      },
+    }),
+  },
   modules: [
     { resolve: '@medusajs/medusa/translation' },
     { resolve: './src/modules/checkout-settings' },

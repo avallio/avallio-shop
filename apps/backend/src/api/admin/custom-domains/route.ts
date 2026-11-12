@@ -2,24 +2,13 @@ import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
 } from "@medusajs/framework/http"
-import { MedusaError, Modules } from "@medusajs/framework/utils"
+import { MedusaError } from "@medusajs/framework/utils"
 import { CUSTOM_DOMAIN_MODULE } from "../../../modules/custom-domain"
 import CustomDomainModuleService from "../../../modules/custom-domain/service"
 import { removeCustomDomainWorkflow } from "../../../workflows/remove-custom-domain"
 import { setCustomDomainWorkflow } from "../../../workflows/set-custom-domain"
+import { resolveStore } from "./helpers"
 import { PostCustomDomainBody } from "./validators"
-
-async function resolveStore(scope: any) {
-  const storeService = scope.resolve(Modules.STORE)
-  const [store] = await storeService.listStores({}, { take: 1 })
-  if (!store) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_FOUND,
-      "Nenhuma loja encontrada para vincular o domínio."
-    )
-  }
-  return store
-}
 
 /**
  * GET /admin/custom-domains
@@ -55,7 +44,7 @@ export async function POST(
   res: MedusaResponse
 ) {
   const store = await resolveStore(req.scope)
-  const domainInput = req.body?.domain || (req.validatedBody as any)?.domain
+  const domainInput = req.body?.domain || req.validatedBody?.domain
 
   if (!domainInput) {
     throw new MedusaError(

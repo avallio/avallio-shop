@@ -39,6 +39,7 @@ body{background:var(--s-bg)}
 .tp-slide-body{position:relative;z-index:1;width:100%;color:var(--b-text,var(--s-text))}
 .tp-slide-body.center{text-align:center}
 .tp-slide-body h2{font-size:2.6em;max-width:16em}
+.tp-slide-body h2.tp-h-small{font-size:1.9em;font-weight:400}
 .tp-slide-body.center h2{margin-left:auto;margin-right:auto}
 .tp-slide-body p{margin-top:12px;max-width:34em;font-size:1.1em}
 .tp-slide-body.center p{margin-left:auto;margin-right:auto}
@@ -82,6 +83,55 @@ body{background:var(--s-bg)}
 .tp-footer-links{display:flex;gap:20px;flex-wrap:wrap}
 .tp-footer-links a{text-decoration:none}
 .tp-copy{opacity:.8;font-size:.9em}
+
+/* seções do tema Avallio */
+.tp-product-ph{position:relative;display:flex;align-items:center;justify-content:center}
+.tp-product-ph span{font-size:.8em;opacity:.7;background:rgba(255,255,255,.7);color:#111;padding:4px 8px;border-radius:999px}
+.tp-eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:.75em;opacity:.75;margin-bottom:12px}
+.tp-hero{position:relative;display:flex;align-items:center;padding:64px 0}
+.tp-hero.has-image{color:#fff}
+.tp-hero-shade{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.tp-hero-body{position:relative;z-index:1;width:100%}
+.tp-hero-body.center{text-align:center}
+.tp-hero-body h2{font-size:2.8em;max-width:14em;letter-spacing:-.02em}
+.tp-hero-body.center h2{margin-left:auto;margin-right:auto}
+.tp-hero-text{margin-top:16px;max-width:34em;opacity:.85}
+.tp-hero-body.center .tp-hero-text{margin-left:auto;margin-right:auto}
+.tp-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.tp-hero-body.center .tp-hero-actions{justify-content:center}
+.tp-row-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.tp-row-head .tp-h2{margin-bottom:0}
+.tp-link{text-decoration:underline;text-underline-offset:4px;font-size:.95em}
+.tp-sub{opacity:.7;margin-top:4px;font-size:.95em}
+.tp-row-head+.tp-grid{margin-top:24px}
+.tp-card .tp-tall{aspect-ratio:11/14}
+.tp-card-row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.tp-card-row .tp-card-title{margin-top:0;font-weight:400}
+.tp-banner{position:relative;aspect-ratio:4/3;border-radius:var(--tp-radius);overflow:hidden;color:#fff}
+.tp-banner .tp-ph,.tp-banner .tp-img{position:absolute;inset:0;height:100%}
+.tp-banner-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,.1) 60%,transparent)}
+.tp-banner-body{position:absolute;left:0;right:0;bottom:0;padding:24px}
+.tp-banner-body h3{font-size:1.5em}
+.tp-banner-body p{margin-top:4px;opacity:.9}
+.tp-banner-body .tp-link{display:inline-block;margin-top:12px;font-weight:600}
+.tp-review{border:1px solid color-mix(in srgb,var(--s-text) 15%,transparent);border-radius:var(--tp-radius);padding:24px;display:flex;flex-direction:column}
+.tp-stars{display:flex;gap:2px}
+.tp-stars svg{width:16px;height:16px}
+.tp-review-text{margin-top:16px;flex:1}
+.tp-review-name{margin-top:24px;font-weight:600;font-size:.9em}
+.tp-review-city{opacity:.7;font-size:.85em}
+.tp-faq{display:grid;grid-template-columns:1fr 2fr;gap:40px}
+@media (max-width:700px){.tp-faq{grid-template-columns:1fr}}
+.tp-faq-list details{border-top:1px solid color-mix(in srgb,var(--s-text) 15%,transparent);padding:16px 0}
+.tp-faq-list details:last-child{border-bottom:1px solid color-mix(in srgb,var(--s-text) 15%,transparent)}
+.tp-faq-list summary{display:flex;justify-content:space-between;gap:16px;cursor:pointer;font-weight:500;list-style:none}
+.tp-faq-list summary::-webkit-details-marker{display:none}
+.tp-faq-list summary span{opacity:.6;font-size:1.3em;line-height:1}
+.tp-faq-list details[open] summary span{transform:rotate(45deg)}
+.tp-faq-list details p{margin-top:12px;opacity:.8}
+.tp-note{margin-top:12px;font-size:.8em;opacity:.6}
+.tp-html{max-width:56em;margin:0 auto}
+.tp-html img{max-width:100%}
 
 /* realces do editor */
 .inspect .tp-section{cursor:pointer}

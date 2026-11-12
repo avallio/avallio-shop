@@ -12,17 +12,27 @@ import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import AdyenPaymentButton from "./adyen-payment-button"
 
+// Botão principal do checkout: largura total, cores do painel de aparência.
+const PAY_BUTTON_CLASS =
+  "checkout-btn w-full !h-[52px] !rounded-[var(--default-radius)] !bg-[var(--btn1-bg)] !text-[var(--btn1-text)] text-[16px] font-semibold hover:opacity-90"
+
 type PaymentButtonProps = {
   cart: HttpTypes.StoreCart
+  disabled?: boolean
+  label?: string
   "data-testid": string
 }
 
 const PaymentButton: React.FC<PaymentButtonProps> = ({
   cart,
+  disabled: disabledByForm = false,
+  label: labelProp,
   "data-testid": dataTestId,
 }) => {
   const t = useT()
+  const label = labelProp || t("Pay now")
   const notReady =
+    disabledByForm ||
     !cart ||
     !cart.shipping_address ||
     !cart.billing_address ||
@@ -35,6 +45,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     case isStripeLike(paymentSession?.provider_id):
       return (
         <StripePaymentButton
+          label={label}
           notReady={notReady}
           cart={cart}
           data-testid={dataTestId}
@@ -50,23 +61,28 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
       )
     case isManual(paymentSession?.provider_id):
       return (
-        <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
+        <ManualTestPaymentButton notReady={notReady} label={label} />
       )
     default:
-      return <Button disabled>{t("Select a payment method")}</Button>
+      return (
+        <Button disabled size="large" className={PAY_BUTTON_CLASS}>
+          {label}
+        </Button>
+      )
   }
 }
 
 const StripePaymentButton = ({
   cart,
   notReady,
+  label,
   "data-testid": dataTestId,
 }: {
   cart: HttpTypes.StoreCart
   notReady: boolean
+  label: string
   "data-testid"?: string
 }) => {
-  const t = useT()
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -160,10 +176,11 @@ const StripePaymentButton = ({
         disabled={disabled || notReady}
         onClick={handlePayment}
         size="large"
+        className={PAY_BUTTON_CLASS}
         isLoading={submitting}
         data-testid={dataTestId}
       >
-        {t("Place order")}
+        {label}
       </Button>
       <ErrorMessage
         error={errorMessage}
@@ -173,8 +190,7 @@ const StripePaymentButton = ({
   )
 }
 
-const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
-  const t = useT()
+const ManualTestPaymentButton = ({ notReady, label }: { notReady: boolean; label: string }) => {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -201,9 +217,10 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         isLoading={submitting}
         onClick={handlePayment}
         size="large"
+        className={PAY_BUTTON_CLASS}
         data-testid="submit-order-button"
       >
-        {t("Place order")}
+        {label}
       </Button>
       <ErrorMessage
         error={errorMessage}

@@ -17,6 +17,8 @@ export default function ThemaStyle({ settings, colorSchemes }: { settings: Thema
   const size = Math.min(20, Math.max(14, num(settings.baseSize, 16)))
   const scheme = colorSchemes.find((s) => s.id === settings.defaultScheme) ?? colorSchemes[0]
   const colors = scheme ? `background:${scheme.bg};color:${scheme.text}` : ""
-  const css = `body{font-family:${body};font-size:${size}px;${colors}}h1,h2,h3{font-family:${heading};font-weight:${weight}}`
+  // CSS da loja escrito no painel. Sem "<" nem @import, para não sair do <style> nem puxar arquivos externos.
+  const custom = String(settings.customCss ?? "").replace(/</g, "").replace(/@import[^;]*;?/gi, "")
+  const css = `body{font-family:${body};font-size:${size}px;${colors}}h1,h2,h3{font-family:${heading};font-weight:${weight}}${custom}`
   return <style dangerouslySetInnerHTML={{ __html: css }} />
 }

@@ -3,10 +3,11 @@ import {
   defineMiddlewares,
   validateAndTransformBody,
 } from '@medusajs/framework/http'
-import { PostCheckoutSettingsSchema } from './admin/checkout-2/settings/validators'
+import { PostCheckoutSettingsSchema } from './admin/checkout/settings/validators'
 import { PostCustomDomainSchema } from './admin/custom-domains/validators'
 import {
   PostThemaContentSchema,
+  PostThemaPreviewSchema,
   PostThemaSettingsSchema,
   PostThemaThemeSchema,
 } from './admin/thema/validators'
@@ -30,7 +31,7 @@ export default defineMiddlewares({
     // 5 MB é o mesmo teto de BACKUP_MAX_BYTES na tela de backup.
     {
       methods: ['POST'],
-      matcher: '/admin/checkout-2/settings',
+      matcher: '/admin/checkout/settings',
       bodyParser: { sizeLimit: '5mb' },
       middlewares: [validateAndTransformBody(PostCheckoutSettingsSchema)],
     },
@@ -52,6 +53,13 @@ export default defineMiddlewares({
       methods: ['POST'],
       matcher: '/admin/thema/settings',
       middlewares: [validateAndTransformBody(PostThemaSettingsSchema)],
+    },
+    // Rascunho que a vitrine desenha dentro do editor: mesmo teto do conteúdo.
+    {
+      methods: ['POST'],
+      matcher: '/admin/thema/preview',
+      bodyParser: { sizeLimit: '5mb' },
+      middlewares: [validateAndTransformBody(PostThemaPreviewSchema)],
     },
     {
       methods: ['POST'],

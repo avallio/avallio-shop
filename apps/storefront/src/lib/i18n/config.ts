@@ -12,7 +12,10 @@ export const BACKEND_LOCALES: Record<Locale, string> = {
 export const isLocale = (value: unknown): value is Locale =>
   LOCALES.includes(value as Locale)
 
-export const getDefaultLocale = (countryCode?: string): Locale => "pt"
+export const getDefaultLocale = (_countryCode?: string): Locale => {
+  void _countryCode
+  return "pt"
+}
 
 export const getLocaleFromBackendCode = (code?: string | null) =>
   LOCALES.find((locale) => BACKEND_LOCALES[locale] === code)

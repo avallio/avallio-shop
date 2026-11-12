@@ -3,7 +3,7 @@
 import { useT } from "@lib/i18n/client"
 import InteractiveLink from "@modules/common/components/interactive-link"
 
-export default async function NotFound() {
+export default function NotFound() {
   const t = useT()
   return (
     <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">

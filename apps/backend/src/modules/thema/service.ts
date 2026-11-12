@@ -8,7 +8,7 @@ import {
   MedusaService,
 } from "@medusajs/framework/utils"
 import { readPackage } from "../../lib/thema/package"
-import { buildSeedContent, cloneContent } from "../../lib/thema/seed"
+import { buildAvallioContent, buildSeedContent, cloneContent } from "../../lib/thema/seed"
 import type { ThemeContent } from "../../lib/thema/types"
 import { validateContent } from "../../lib/thema/validate"
 import ThemaSetting from "./models/thema-setting"
@@ -18,13 +18,20 @@ export const STORE_KEY = "thema-store:v1"
 export const PRIVATE_KEY = "thema-private:v1"
 
 const THEME_LIMIT = 20
+const PREVIEW_PREFIX = "thema-preview:"
+const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000
+export const PREVIEW_TOKEN_RE = /^[A-Za-z0-9-]{16,64}$/
 const PASSWORD_MIN = 5
 const MESSAGE_MAX = 500
 const TIME_ZONE = "America/Sao_Paulo"
 
 /** Catálogo próprio de exemplo. Não copia nenhum tema de terceiros. */
-// Por enquanto só existe o tema Medusa, que é a vitrine original da loja.
-export const CATALOG = [{ id: "medusa", name: "Medusa", author: "Medusa" }]
+// "Medusa" é a vitrine original da loja; "Avallio" é a página inicial completa, com todas as seções editáveis.
+export const CATALOG = [
+  { id: "avallio", name: "Avallio", author: "Avallio" },
+  { id: "medusa", name: "Medusa", author: "Medusa" },
+]
+const CATALOG_CONTENT: Record<string, () => ThemeContent> = { avallio: buildAvallioContent, medusa: buildSeedContent }
 
 export type ThemeMeta = {
   id: string
@@ -108,7 +115,7 @@ class ThemaModuleService extends MedusaService({
 }) {
   // ---- temas ----
 
-  /** Primeiro acesso: cria o tema padrão, já publicado. Duas chamadas ao mesmo tempo não criam dois. */
+  /** Primeiro acesso: cria o tema padrão (Avallio), já publicado e ligado na loja. Duas chamadas ao mesmo tempo não criam dois. */
   @InjectTransactionManager()
   protected async ensureSeed(@MedusaContext() sharedContext: Context = {}) {
     const [, count] = await this.listAndCountThemaThemes({}, { take: 1 }, sharedContext)
@@ -119,13 +126,13 @@ class ThemaModuleService extends MedusaService({
       await this.createThemaThemes(
         [
           {
-            name: "Medusa",
+            name: "Avallio",
             role: "main",
             version_label: "v1",
-            source: "own",
+            source: "catalog",
             saved_at: new Date(),
             content_version: 1,
-            content: buildSeedContent() as unknown as Record<string, unknown>,
+            content: buildAvallioContent() as unknown as Record<string, unknown>,
           },
         ],
         sharedContext
@@ -173,11 +180,11 @@ class ThemaModuleService extends MedusaService({
     if (!row) {
       return null
     }
-    const store = await this.readSetting<StoreValue>(STORE_KEY, sharedContext)
+    const store = await this.readStore(sharedContext)
     return {
       theme: toMeta(row),
       content: { ...(row.content as ThemeContent), version: row.content_version },
-      homeFromTheme: store?.homeFromTheme === true,
+      homeFromTheme: store.homeFromTheme,
     }
   }
 
@@ -241,7 +248,7 @@ class ThemaModuleService extends MedusaService({
       if (!item) {
         fail(MedusaError.Types.NOT_FOUND, "thema_not_found", "Este tema do catálogo não existe.")
       }
-      data = { name: item!.name, version_label: "v1", source: "catalog", content: buildSeedContent() }
+      data = { name: item!.name, version_label: "v1", source: "catalog", content: CATALOG_CONTENT[item!.id]() }
     }
     const [created] = (await this.createThemaThemes(
       [{ ...data, role: "unpublished", saved_at: new Date(), content_version: 1 } as never],
@@ -346,6 +353,48 @@ class ThemaModuleService extends MedusaService({
     )
   }
 
+  // ---- rascunho de pré-visualização ----
+  // O editor grava aqui o que está na tela (salvo ou não) e a vitrine desenha esse rascunho dentro do editor.
+  // Uma linha por janela do editor (token aleatório gerado no painel), apagada depois de PREVIEW_TTL_MS.
+
+  @InjectManager()
+  async savePreview(input: { token: string; content: unknown }, @MedusaContext() sharedContext: Context = {}) {
+    return await this.savePreview_(input, sharedContext)
+  }
+
+  @InjectTransactionManager()
+  protected async savePreview_(input: { token: string; content: unknown }, @MedusaContext() sharedContext: Context = {}) {
+    const checked = validateContent(input.content)
+    if (!checked.ok) {
+      fail(MedusaError.Types.INVALID_DATA, "thema_invalid_content", checked.errors.slice(0, 5).join(" | "))
+    }
+    const now = Date.now()
+    const rows = await this.listThemaSettings({ key: { $like: `${PREVIEW_PREFIX}%` } }, { take: null }, sharedContext)
+    const stale = rows.filter((r) => now - Number((r.value as { savedAt?: number })?.savedAt ?? 0) > PREVIEW_TTL_MS).map((r) => r.id)
+    if (stale.length) {
+      await this.deleteThemaSettings(stale, sharedContext)
+    }
+    await this.writeSetting(
+      `${PREVIEW_PREFIX}${input.token}`,
+      { content: (checked as { ok: true; content: ThemeContent }).content, savedAt: now },
+      sharedContext
+    )
+    return { token: input.token, savedAt: new Date(now).toISOString() }
+  }
+
+  /** Rascunho de pré-visualização para a vitrine. Só o conteúdo do tema; nada da loja. */
+  @InjectManager()
+  async getPreview(token: string, @MedusaContext() sharedContext: Context = {}) {
+    if (!PREVIEW_TOKEN_RE.test(token)) {
+      return null
+    }
+    const value = await this.readSetting<{ content: ThemeContent; savedAt: number }>(`${PREVIEW_PREFIX}${token}`, sharedContext)
+    if (!value || Date.now() - value.savedAt > PREVIEW_TTL_MS) {
+      return null
+    }
+    return { content: value.content, savedAt: new Date(value.savedAt).toISOString() }
+  }
+
   // ---- acesso à loja e modo privado ----
 
   @InjectTransactionManager()
@@ -357,8 +406,9 @@ class ThemaModuleService extends MedusaService({
   @InjectTransactionManager()
   protected async readStore(@MedusaContext() sharedContext: Context = {}): Promise<StoreAccess> {
     // Loja nova: privada e nunca lançada. O primeiro "Lançar loja" é quando ela fica pública.
+    // O tema publicado vale na loja por padrão; só sai se o lojista desligar em Preferências.
     const value = (await this.readSetting<StoreValue>(STORE_KEY, sharedContext)) ?? { visibility: "private", launchedAt: null }
-    return { ...value, homeFromTheme: value.homeFromTheme === true, themeLimit: THEME_LIMIT, timeZone: TIME_ZONE }
+    return { ...value, homeFromTheme: value.homeFromTheme !== false, themeLimit: THEME_LIMIT, timeZone: TIME_ZONE }
   }
 
   @InjectTransactionManager()

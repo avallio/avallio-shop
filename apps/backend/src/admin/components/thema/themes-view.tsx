@@ -1,7 +1,9 @@
 import {
   ArrowDownTray,
+  ArrowUpRightOnBox,
   ArrowUpTray,
   EllipsisHorizontal,
+  Eye,
   Photo,
   Plus,
   SquaresPlus,
@@ -23,6 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
 import {
   errorText,
+  STOREFRONT_URL,
   themaApi,
   ThemaError,
   type CatalogItem,
@@ -53,7 +56,7 @@ function useOverview() {
   return { data, error, reload: load }
 }
 
-/** Menu "…" de um tema: Duplicar, Baixar zip e, nos rascunhos, Excluir. */
+/** Menu "…" de um tema: Ver prévia, Duplicar, Baixar zip e, nos rascunhos, Excluir. */
 const ThemeMenu = ({
   theme,
   atLimit,
@@ -85,6 +88,12 @@ const ThemeMenu = ({
       </IconButton>
     </DropdownMenu.Trigger>
     <DropdownMenu.Content align="end">
+      <DropdownMenu.Item className="gap-x-2" asChild>
+        <Link to={`/thema/temas/${theme.id}/visualizar`}>
+          <Eye className="text-ui-fg-subtle" />
+          Ver prévia
+        </Link>
+      </DropdownMenu.Item>
       <DropdownMenu.Item
         className="gap-x-2"
         disabled={atLimit}
@@ -217,7 +226,25 @@ export const ThemesView = () => {
 
   return (
     <div className="flex flex-col gap-y-3">
-      <div className="flex justify-end gap-x-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {/* Prévia do tema publicado: a loja de verdade dentro do painel. "Abrir loja" vai para a vitrine em outra aba. */}
+        {main ? (
+          <Button size="small" asChild>
+            <Link to={`/thema/temas/${main.id}/visualizar`} aria-label={`Ver prévia do tema ${main.name}`}>
+              <Eye />
+              Ver prévia
+            </Link>
+          </Button>
+        ) : null}
+        {STOREFRONT_URL ? (
+          <Button size="small" variant="secondary" asChild>
+            <a href={STOREFRONT_URL} target="_blank" rel="noopener noreferrer">
+              <ArrowUpRightOnBox />
+              Abrir loja
+            </a>
+          </Button>
+        ) : null}
+        <span className="bg-ui-border-base mx-1 hidden h-5 w-px sm:block" aria-hidden />
         <input
           ref={fileInput}
           type="file"

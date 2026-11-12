@@ -2,8 +2,17 @@ import { setRequestLocale } from "@lib/i18n/server"
 import { createT, LOCALES } from "@lib/i18n/config"
 import { Metadata } from "next"
 
+import Benefits from "@modules/home/components/benefits"
+import BestSellers from "@modules/home/components/best-sellers"
+import BrandStory from "@modules/home/components/brand-story"
+import CategoryGrid from "@modules/home/components/category-grid"
+import Faq from "@modules/home/components/faq"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import NewArrivals from "@modules/home/components/new-arrivals"
+import Newsletter from "@modules/home/components/newsletter"
+import SplitBanners from "@modules/home/components/split-banners"
+import Testimonials from "@modules/home/components/testimonials"
 import { listCollections } from "@lib/data/collections"
 import { getPublishedTheme } from "@lib/data/thema"
 import { getRegion, listRegions } from "@lib/data/regions"
@@ -112,11 +121,20 @@ export default async function Home(props: {
       ) : (
         <>
           <Hero />
-          <div className="py-12">
+          <Benefits />
+          <CategoryGrid region={region} />
+          <NewArrivals region={region} />
+          <SplitBanners region={region} />
+          <BestSellers region={region} />
+          {collections.length > 0 && (
             <ul className="flex flex-col gap-x-6">
               <FeaturedProducts collections={collections} region={region} />
             </ul>
-          </div>
+          )}
+          <BrandStory region={region} />
+          <Testimonials />
+          <Faq />
+          <Newsletter />
         </>
       )}
     </>

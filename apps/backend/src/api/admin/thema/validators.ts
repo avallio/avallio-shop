@@ -36,6 +36,13 @@ export const PostThemaSettingsSchema = z
     message: "Informe homeFromTheme, visibility ou private.",
   })
 
+// Rascunho de pré-visualização: o conteúdo que está na tela do editor, com um token gerado pelo painel.
+export const PostThemaPreviewSchema = z.strictObject({
+  token: z.string().regex(/^[A-Za-z0-9-]{16,64}$/),
+  content: z.record(z.string(), z.unknown()),
+})
+
+export type PostThemaPreviewBody = z.infer<typeof PostThemaPreviewSchema>
 export type PostThemaThemeBody = z.infer<typeof PostThemaThemeSchema>
 export type PostThemaContentBody = z.infer<typeof PostThemaContentSchema>
 export type PostThemaSettingsBody = z.infer<typeof PostThemaSettingsSchema>

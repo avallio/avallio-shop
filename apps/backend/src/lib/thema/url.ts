@@ -15,8 +15,9 @@ export function safeHref(value: string): string {
   return v !== "" && isSafeUrl(v) ? v : "#";
 }
 
-/** Imagem: um dos fundos prontos (ph:...) ou um endereço https. */
+/** Imagem: um dos fundos prontos (ph:...), a foto de um produto da loja (product:N) ou um endereço https. */
 export function isSafeImage(value: string): boolean {
   if (/^ph:(blue|green|sand|dark)$/.test(value)) return true;
+  if (/^product:[1-8]$/.test(value)) return true;
   return value.length <= 300 && /^https:\/\/[^\s/]+\/?[^\s]*$/i.test(value);
 }

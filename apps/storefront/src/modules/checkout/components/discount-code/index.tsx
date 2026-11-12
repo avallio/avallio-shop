@@ -19,6 +19,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
   const t = useT()
   const [isOpen, setIsOpen] = React.useState(false)
   const [errorMessage, setErrorMessage] = React.useState("")
+  const [removeError, setRemoveError] = React.useState("")
 
   const { promotions = [] } = cart
   const removePromotionCode = async (code: string) => {
@@ -26,9 +27,14 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
       (promotion) => promotion.code !== code
     )
 
-    await applyPromotions(
-      validPromotions.filter((p) => p.code !== undefined).map((p) => p.code!)
-    )
+    setRemoveError("")
+    try {
+      await applyPromotions(
+        validPromotions.filter((p) => p.code !== undefined).map((p) => p.code!)
+      )
+    } catch (e) {
+      setRemoveError(e instanceof Error ? e.message : String(e))
+    }
   }
 
   const addPromotionCode = async (formData: FormData) => {
@@ -167,6 +173,10 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                   </div>
                 )
               })}
+              <ErrorMessage
+                error={removeError}
+                data-testid="remove-discount-error-message"
+              />
             </div>
           </div>
         )}

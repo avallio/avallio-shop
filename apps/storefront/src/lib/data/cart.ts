@@ -278,47 +278,20 @@ export async function applyPromotions(codes: string[]) {
     .catch(medusaError)
 }
 
-export async function applyGiftCard(code: string) {
-  //   const cartId = getCartId()
-  //   if (!cartId) return "No cartId cookie found"
-  //   try {
-  //     await updateCart(cartId, { gift_cards: [{ code }] }).then(() => {
-  //       revalidateTag("cart")
-  //     })
-  //   } catch (error: any) {
-  //     throw error
-  //   }
+export async function applyGiftCard(_code: string) {
+  void _code
 }
 
-export async function removeDiscount(code: string) {
-  // const cartId = getCartId()
-  // if (!cartId) return "No cartId cookie found"
-  // try {
-  //   await deleteDiscount(cartId, code)
-  //   revalidateTag("cart")
-  // } catch (error: any) {
-  //   throw error
-  // }
+export async function removeDiscount(_code: string) {
+  void _code
 }
 
 export async function removeGiftCard(
-  codeToRemove: string,
-  giftCards: any[]
-  // giftCards: GiftCard[]
+  _codeToRemove: string,
+  _giftCards: unknown[]
 ) {
-  //   const cartId = getCartId()
-  //   if (!cartId) return "No cartId cookie found"
-  //   try {
-  //     await updateCart(cartId, {
-  //       gift_cards: [...giftCards]
-  //         .filter((gc) => gc.code !== codeToRemove)
-  //         .map((gc) => ({ code: gc.code })),
-  //     }).then(() => {
-  //       revalidateTag("cart")
-  //     })
-  //   } catch (error: any) {
-  //     throw error
-  //   }
+  void _codeToRemove
+  void _giftCards
 }
 
 export async function submitPromotionForm(
@@ -328,64 +301,12 @@ export async function submitPromotionForm(
   const code = formData.get("code") as string
   try {
     await applyPromotions([code])
-  } catch (e: any) {
-    return e.message
+  } catch (e: unknown) {
+    return e instanceof Error ? e.message : String(e)
   }
 }
 
 // TODO: Pass a POJO instead of a form entity here
-export async function setAddresses(currentState: unknown, formData: FormData) {
-  try {
-    if (!formData) {
-      throw new Error("No form data found when setting addresses")
-    }
-    const cartId = getCartId()
-    if (!cartId) {
-      throw new Error("No existing cart found when setting addresses")
-    }
-
-    const data = {
-      shipping_address: {
-        first_name: formData.get("shipping_address.first_name"),
-        last_name: formData.get("shipping_address.last_name"),
-        address_1: formData.get("shipping_address.address_1"),
-        address_2: "",
-        company: formData.get("shipping_address.company"),
-        postal_code: formData.get("shipping_address.postal_code"),
-        city: formData.get("shipping_address.city"),
-        country_code: formData.get("shipping_address.country_code"),
-        province: formData.get("shipping_address.province"),
-        phone: formData.get("shipping_address.phone"),
-      },
-      email: formData.get("email"),
-    } as any
-
-    const sameAsBilling = formData.get("same_as_billing")
-    if (sameAsBilling === "on") data.billing_address = data.shipping_address
-
-    if (sameAsBilling !== "on")
-      data.billing_address = {
-        first_name: formData.get("billing_address.first_name"),
-        last_name: formData.get("billing_address.last_name"),
-        address_1: formData.get("billing_address.address_1"),
-        address_2: "",
-        company: formData.get("billing_address.company"),
-        postal_code: formData.get("billing_address.postal_code"),
-        city: formData.get("billing_address.city"),
-        country_code: formData.get("billing_address.country_code"),
-        province: formData.get("billing_address.province"),
-        phone: formData.get("billing_address.phone"),
-      }
-    await updateCart(data)
-  } catch (e: any) {
-    return e.message
-  }
-
-  redirect(
-    `/${formData.get("shipping_address.country_code")}/checkout?step=delivery`
-  )
-}
-
 /**
  * Places an order for a cart. If no cart ID is provided, it will use the cart ID from the cookies.
  * @param cartId - optional - The ID of the cart to place an order for.
@@ -397,6 +318,8 @@ export async function placeOrder(cartId?: string) {
   if (!id) {
     throw new Error("No existing cart found when placing an order")
   }
+
+  const pendingProvider = await pendingProviderOf(id)
 
   const headers = {
     ...(await getAuthHeaders()),
@@ -419,7 +342,8 @@ export async function placeOrder(cartId?: string) {
     revalidateTag(orderCacheTag, { expire: 0 })
 
     removeCartId()
-    redirect(`/${countryCode}/order/${cartRes?.order.id}/confirmed`)
+    const target = await afterPurchaseTarget(pendingProvider)
+    redirect(target ?? `/${countryCode}/order/${cartRes?.order.id}/confirmed`)
   }
 
   return cartRes.cart
@@ -472,4 +396,42 @@ export async function listCartOptions() {
       cache: "force-cache",
     })
     .catch(() => ({ shipping_options: [] as HttpTypes.StoreCartShippingOption[] }))
+}
+
+/** Meio de pagamento escolhido no carrinho, antes de virar pedido. */
+async function pendingProviderOf(cartId: string) {
+  try {
+    const headers = { ...(await getAuthHeaders()) }
+    const { cart } = await sdk.store.cart.retrieve(cartId, {}, headers)
+    return cart.payment_collection?.payment_sessions?.find((p) => p.status === "pending")?.provider_id ?? ""
+  } catch {
+    return ""
+  }
+}
+
+/** Página para onde ir depois da compra, conforme o meio de pagamento (Redirecionamento do Checkout 2.0). */
+/** Só provedores de cartão usam a página de cartão; pagamento manual e outros não. */
+const isCardProvider = (provider: string) =>
+  provider.startsWith("pp_stripe") || provider.startsWith("pp_adyen") || provider.startsWith("pp_medusa-payments")
+
+async function afterPurchaseTarget(provider: string): Promise<string | null> {
+  const key =
+    provider.includes("boleto") ? "boleto"
+    : provider.includes("pix") ? "pixInstallments"
+    : isCardProvider(provider) ? "card"
+    : null
+  if (!key) return null
+  try {
+    const { settings } = await sdk.client.fetch<{ settings: Record<string, Record<string, unknown> | null> }>(
+      "/store/checkout-settings",
+      { method: "GET", cache: "no-store" }
+    )
+    const value = (settings["checkout-redirect-settings:v1"] as Record<string, unknown> | null)?.[key]
+    if (typeof value !== "string" || !value.trim()) return null
+    const url = value.trim()
+    // Só caminhos da loja ou https; qualquer outra coisa é ignorada.
+    return /^(\/(?!\/)|https:\/\/)/.test(url) ? url : null
+  } catch {
+    return null
+  }
 }

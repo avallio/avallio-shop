@@ -3,12 +3,14 @@ import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
 import { getActiveTheme } from "@lib/data/thema";
 import ThemaFooter from "@modules/thema/components/footer";
+import type { ThemaContent } from "@modules/thema/types";
 import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 
-export default async function Footer() {
-  const theme = await getActiveTheme()
+/** `theme` força um tema (a pré-visualização do editor usa o rascunho); sem ele vale o tema publicado, se ligado. */
+export default async function Footer({ theme: override }: { theme?: ThemaContent } = {}) {
+  const theme = override ?? (await getActiveTheme())
   if (theme) {
     return <ThemaFooter theme={theme} />
   }

@@ -3,6 +3,13 @@ import Medusa from "@medusajs/js-sdk"
 import type { ThemeContent } from "../../../lib/thema/types"
 
 declare const __BACKEND_URL__: string | undefined
+declare const __STOREFRONT_URL__: string | undefined
+
+/** Endereço da vitrine (medusa-config: STOREFRONT_URL ou o primeiro de STORE_CORS). Vazio = sem prévia ao vivo. */
+export const STOREFRONT_URL = (typeof __STOREFRONT_URL__ === "string" ? __STOREFRONT_URL__ : "").replace(/\/$/, "")
+
+/** Token desta janela do editor, para o rascunho de pré-visualização. */
+export const newPreviewToken = () => globalThis.crypto.randomUUID()
 
 const sdk = new Medusa({
   baseUrl: __BACKEND_URL__ || "/",
@@ -145,6 +152,9 @@ export const themaApi = {
       `${BASE}/themes/${id}/content`,
       { method: "POST", body: { baseVersion, content, force } }
     ),
+  /** Rascunho que a vitrine desenha dentro do editor. O token identifica esta janela do editor. */
+  savePreview: (token: string, content: ThemeContent) =>
+    call<{ token: string; savedAt: string }>(`${BASE}/preview`, { method: "POST", body: { token, content } }),
   getSettings: () => call<SettingsResult>(`${BASE}/settings`),
   saveSettings: (input: SettingsInput) =>
     call<SettingsResult>(`${BASE}/settings`, { method: "POST", body: input }),

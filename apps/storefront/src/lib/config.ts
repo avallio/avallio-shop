@@ -45,7 +45,7 @@ sdk.client.fetch = async <T>(
   try {
     const result = await originalFetch(input, init)
     clearTimeout(timeoutId)
-    return result
+    return result as T
   } catch (err: unknown) {
     clearTimeout(timeoutId)
     // Return empty fallback structure for common store queries if backend is offline/cold

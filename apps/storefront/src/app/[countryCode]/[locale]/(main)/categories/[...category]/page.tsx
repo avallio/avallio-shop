@@ -23,9 +23,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | Avallio Shop"
+    const title = (productCategory?.name ?? "") + " | Avallio Shop"
 
-    const description = productCategory.description ?? `${title} category.`
+    const description = productCategory?.description ?? `${title} category.`
 
     return {
       title: `${title} | Avallio Shop`,

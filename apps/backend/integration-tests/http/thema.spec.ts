@@ -66,32 +66,32 @@ medusaIntegrationTestRunner({
           headers: { "x-publishable-api-key": key.data.api_key.token },
         })
         expect(res.status).toEqual(200)
-        expect(res.data.published.theme).toMatchObject({ role: "main", name: "Tema padrão" })
+        expect(res.data.published.theme).toMatchObject({ role: "main", name: "Avallio" })
         expect(res.data.published.content.templates.index.length).toBeGreaterThan(0)
         expect(JSON.stringify(res.data)).not.toMatch(/passwordHash|password_hash|thema-private/)
       })
 
-      it("a home só usa o tema quando a opção do painel está ligada, sem mudar a visibilidade da loja", async () => {
+      it("a home usa o tema publicado por padrão e a opção do painel desliga, sem mudar a visibilidade da loja", async () => {
         const key = await api.post("/admin/api-keys", { title: "Vitrine de teste 2", type: "publishable" }, admin)
         const store = { headers: { "x-publishable-api-key": key.data.api_key.token } }
         const home = async () => (await api.get("/store/thema", store)).data.published.homeFromTheme
 
-        expect(await home()).toBe(false)
-
-        const on = await api.post(SETTINGS, { homeFromTheme: true }, admin)
-        expect(on.data.store).toMatchObject({ homeFromTheme: true, visibility: "private" })
         expect(await home()).toBe(true)
 
         const off = await api.post(SETTINGS, { homeFromTheme: false }, admin)
-        expect(off.data.store.homeFromTheme).toBe(false)
+        expect(off.data.store).toMatchObject({ homeFromTheme: false, visibility: "private" })
         expect(await home()).toBe(false)
+
+        const on = await api.post(SETTINGS, { homeFromTheme: true }, admin)
+        expect(on.data.store.homeFromTheme).toBe(true)
+        expect(await home()).toBe(true)
       })
     })
 
     describe("temas", () => {
       it("no primeiro acesso cria o tema padrão, já publicado", async () => {
         const o = await overview()
-        expect(o.main).toMatchObject({ name: "Tema padrão", role: "main", source: "own" })
+        expect(o.main).toMatchObject({ name: "Avallio", role: "main", source: "catalog" })
         expect(o.drafts).toEqual([])
         expect(o.themeCount).toEqual(1)
         expect(o.store).toMatchObject({ visibility: "private", launchedAt: null, themeLimit: 20 })
@@ -103,7 +103,7 @@ medusaIntegrationTestRunner({
       it("duplica com o nome 'Cópia de' e deixa o original como estava", async () => {
         const { main } = await overview()
         const copy = await duplicate(main.id)
-        expect(copy).toMatchObject({ name: "Cópia de Tema padrão", role: "unpublished" })
+        expect(copy).toMatchObject({ name: "Cópia de Avallio", role: "unpublished" })
         const o = await overview()
         expect(o.main.id).toEqual(main.id)
         expect(o.drafts.map((d: { id: string }) => d.id)).toEqual([copy.id])
@@ -111,8 +111,8 @@ medusaIntegrationTestRunner({
 
       it("adiciona um tema do catálogo", async () => {
         await overview()
-        const added = await api.post(THEMES, { catalogId: "c1" }, admin)
-        expect(added.data.theme).toMatchObject({ name: "Aurora", source: "catalog", role: "unpublished" })
+        const added = await api.post(THEMES, { catalogId: "medusa" }, admin)
+        expect(added.data.theme).toMatchObject({ name: "Medusa", source: "catalog", role: "unpublished" })
         const bad = await fail(api.post(THEMES, { catalogId: "nao-existe" }, admin))
         expect(bad.status).toEqual(404)
       })

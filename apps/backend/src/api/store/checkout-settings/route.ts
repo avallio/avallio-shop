@@ -18,6 +18,12 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
         "checkout-header-settings:v1",
         "checkout-footer-settings:v1",
         "checkout-summary-settings:v1",
+        "checkout-1:v1",
+        "checkout-1-proofs:v1",
+        "checkout-rules-settings:v1",
+        "checkout-redirect-settings:v1",
+        "checkout-scripts-settings:v1",
+        "store-legal-info:v1",
       ],
     },
     { take: null }

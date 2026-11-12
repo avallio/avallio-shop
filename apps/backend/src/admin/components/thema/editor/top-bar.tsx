@@ -1,4 +1,5 @@
 import {
+  ArrowDownTray,
   ArrowLeft,
   ArrowUturnLeft,
   ArrowUpRightOnBox,
@@ -44,6 +45,7 @@ interface Props {
   onShortcuts: () => void
   onCopy: () => void
   onOpenCode: () => void
+  onExport: (format: "zip" | "json") => void
 }
 
 /** Botões de alternância: ligado fica em destaque, desligado fica transparente. */
@@ -133,6 +135,16 @@ export const TopBar = (p: Props) => {
               <DocumentText />
               Editar conteúdo padrão do tema
             </DropdownMenu.Item>
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item className="gap-x-2" onClick={() => p.onExport("zip")}>
+              <ArrowDownTray />
+              Exportar tema (zip)
+            </DropdownMenu.Item>
+            <DropdownMenu.Item className="gap-x-2" onClick={() => p.onExport("json")}>
+              <ArrowDownTray />
+              Exportar theme.json
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator />
             <DropdownMenu.Item className="gap-x-2" asChild>
               <Link to={previewTo} target="_blank" rel="noopener noreferrer">
                 <ArrowUpRightOnBox />

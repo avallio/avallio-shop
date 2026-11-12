@@ -1,6 +1,7 @@
 import { setRequestLocale } from "@lib/i18n/server"
 import { createT } from "@lib/i18n/config"
 import { retrieveOrder } from "@lib/data/orders"
+import { getCheckoutExtras } from "@lib/data/checkout-settings"
 import OrderCompletedTemplate from "@modules/order/templates/order-completed-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -28,5 +29,13 @@ export default async function OrderConfirmedPage(props: Props) {
     return notFound()
   }
 
-  return <OrderCompletedTemplate order={order} />
+  // Script da página de obrigado (Scripts e meta tags).
+  const { thankYouScript } = await getCheckoutExtras()
+
+  return (
+    <>
+      <OrderCompletedTemplate order={order} />
+      {thankYouScript && <script dangerouslySetInnerHTML={{ __html: thankYouScript }} />}
+    </>
+  )
 }

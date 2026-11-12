@@ -19,11 +19,16 @@ const image = (id: string, label: string, def = "ph:blue"): Field => ({ kind: "i
 const heading = (id: string, label: string): Field => ({ kind: "heading", id, label });
 const css = (): Field => ({ kind: "css", id: "css", label: "CSS personalizado", default: "", max: 2000 });
 
+/** Fundos prontos e, para a loja de teste, a foto de um produto da própria loja (product:N = N-ésimo produto mais recente). */
 export const IMAGE_PLACEHOLDERS: Option[] = opt(
   ["ph:blue", "Degradê azul"],
   ["ph:green", "Degradê verde"],
   ["ph:sand", "Degradê areia"],
   ["ph:dark", "Degradê escuro"],
+  ["product:1", "Foto do produto 1"],
+  ["product:2", "Foto do produto 2"],
+  ["product:3", "Foto do produto 3"],
+  ["product:4", "Foto do produto 4"],
 );
 
 /** Coleções da própria loja entram por "dynamic": o editor lista as da loja e o servidor confere cada uma ao salvar. */
@@ -91,6 +96,106 @@ export const SECTION_DEFS: SectionDef[] = [
     defaultBlocks: ["slide"],
   },
   {
+    type: "hero",
+    label: "Destaque de abertura",
+    description: "Chamada principal da página inicial, com até dois botões.",
+    icon: "layout",
+    allowedIn: ["template"],
+    fields: [
+      text("eyebrow", "Texto acima do título", "Nova coleção", 40),
+      text("heading", "Título", "Essenciais do dia a dia, feitos para durar", 80),
+      textarea("body", "Texto", "Peças atemporais em tecidos de qualidade, com frete grátis e troca fácil.", 300),
+      text("primaryLabel", "Botão principal", "Comprar agora", 40),
+      link("primaryLink", "Link do botão principal", "/store"),
+      text("secondaryLabel", "Botão secundário", "Ver categorias", 40),
+      link("secondaryLink", "Link do botão secundário", "#categories"),
+      segmented("align", "Alinhamento", opt(["left", "Esquerda"], ["center", "Centro"]), "center"),
+      select("height", "Altura", opt(["small", "Pequena"], ["medium", "Média"], ["large", "Grande"]), "medium"),
+      checkbox("useImage", "Usar imagem de fundo", false),
+      { ...image("image", "Imagem de fundo"), visibleWhen: { field: "useImage", equals: true } },
+      ...appearance(),
+    ],
+  },
+  {
+    type: "category-list",
+    label: "Lista de categorias",
+    description: "Categorias da loja com a foto de um produto de cada uma.",
+    icon: "grid",
+    allowedIn: ["template"],
+    fields: [
+      text("heading", "Título", "Compre por categoria"),
+      slider("count", "Categorias a mostrar", 2, 8, "", 4),
+      checkbox("showAll", "Mostrar link “Ver tudo”", true),
+      ...appearance(),
+    ],
+  },
+  {
+    type: "product-grid",
+    label: "Grade de produtos",
+    description: "Produtos da loja: os mais recentes ou em ordem alfabética.",
+    icon: "bag",
+    allowedIn: ["template"],
+    fields: [
+      text("heading", "Título", "Novidades"),
+      text("subheading", "Subtítulo", "", 120),
+      segmented("source", "Quais produtos", opt(["latest", "Mais recentes"], ["title", "Ordem alfabética"]), "latest"),
+      slider("count", "Produtos a mostrar", 2, 12, "", 8),
+      checkbox("price", "Mostrar preço", true),
+      ...appearance(),
+    ],
+  },
+  {
+    type: "banner-pair",
+    label: "Banners lado a lado",
+    description: "Até dois banners com imagem, texto e link.",
+    icon: "image",
+    allowedIn: ["template"],
+    fields: appearance(),
+    blocks: { types: ["banner"], max: 2 },
+    defaultBlocks: ["banner", "banner"],
+  },
+  {
+    type: "testimonials",
+    label: "Avaliações de clientes",
+    description: "Depoimentos com estrelas.",
+    icon: "star",
+    allowedIn: ["template"],
+    fields: [
+      text("heading", "Título", "O que dizem os clientes"),
+      text("subheading", "Subtítulo", "Nota 4,9 de 5 em pedidos verificados.", 120),
+      ...appearance(),
+    ],
+    blocks: { types: ["review"], max: 6 },
+    defaultBlocks: ["review", "review", "review"],
+  },
+  {
+    type: "faq",
+    label: "Perguntas frequentes",
+    description: "Perguntas e respostas que abrem ao clicar.",
+    icon: "question",
+    allowedIn: ["template"],
+    fields: [
+      text("heading", "Título", "Perguntas frequentes"),
+      text("subheading", "Texto de apoio", "Ainda tem dúvidas?", 120),
+      text("contactLabel", "Texto do link de contato", "Fale conosco", 40),
+      link("contactLink", "Link de contato", "/contact"),
+      ...appearance(),
+    ],
+    blocks: { types: ["faq-item"], max: 10 },
+    defaultBlocks: ["faq-item", "faq-item", "faq-item"],
+  },
+  {
+    type: "custom-html",
+    label: "HTML personalizado",
+    description: "Um trecho de HTML seu. Scripts e eventos são removidos por segurança.",
+    icon: "code",
+    allowedIn: ["template"],
+    fields: [
+      { kind: "textarea", id: "html", label: "HTML", default: "<p>Escreva seu HTML aqui.</p>", max: 5000 },
+      ...appearance(),
+    ],
+  },
+  {
     type: "collection-list",
     label: "Lista de coleções",
     description: "Atalhos para as coleções da loja.",
@@ -140,6 +245,7 @@ export const SECTION_DEFS: SectionDef[] = [
     fields: [
       image("image", "Imagem"),
       segmented("side", "Lado da imagem", opt(["left", "Esquerda"], ["right", "Direita"]), "left"),
+      text("eyebrow", "Texto acima do título", "", 40),
       text("heading", "Título", "Feito com cuidado"),
       richtext("body", "Texto", "Use este espaço para contar uma história ou destacar um produto."),
       text("buttonLabel", "Texto do botão", "Saiba mais"),
@@ -172,13 +278,15 @@ export const SECTION_DEFS: SectionDef[] = [
     label: "Newsletter",
     description: "Campo para o visitante deixar o e-mail.",
     icon: "mail",
-    // A loja ainda não desenha a newsletter (não há cadastro de e-mail), então o editor não a oferece.
-    allowedIn: [],
+    // A vitrine desenha o formulário; sem cadastro de e-mail no backend, o envio só confirma na tela.
+    allowedIn: ["template"],
     fields: [
       text("heading", "Título", "Receba as novidades"),
       textarea("subheading", "Subtítulo", "Cadastre seu e-mail para saber dos lançamentos.", 200),
       text("placeholder", "Texto do campo", "Seu e-mail", 60),
       text("buttonLabel", "Texto do botão", "Quero receber", 40),
+      text("note", "Texto pequeno abaixo", "Sem spam. Cancele quando quiser.", 80),
+      text("thanks", "Mensagem após enviar", "Obrigado! Em breve você recebe nossas novidades.", 120),
       ...appearance(),
     ],
   },
@@ -218,6 +326,7 @@ export const BLOCK_DEFS: BlockDef[] = [
       { ...colorScheme("scheme", "Esquema de cores", "escuro"), visibleWhen: { field: "mediaType", equals: "color" } },
       text("eyebrow", "Texto acima do título", "", 40),
       text("heading", "Título", "Novidades da temporada", 80),
+      segmented("headingSize", "Tamanho do título", opt(["large", "Grande"], ["small", "Pequeno"]), "large"),
       richtext("body", "Texto", "Ofertas por tempo limitado.", 300),
       text("buttonLabel", "Texto do botão", "Ver ofertas", 40),
       link("buttonLink", "Link do botão"),
@@ -237,6 +346,42 @@ export const BLOCK_DEFS: BlockDef[] = [
     icon: "columns",
     titleField: "title",
     fields: [text("title", "Título", "Título da coluna", 60), richtext("text", "Texto", "Descreva esta coluna.", 300), link("link", "Link")],
+  },
+  {
+    type: "banner",
+    label: "Banner",
+    icon: "image",
+    titleField: "heading",
+    fields: [
+      image("image", "Imagem", "product:1"),
+      text("eyebrow", "Texto acima do título", "Por tempo limitado", 40),
+      text("heading", "Título", "Coleção de inverno", 60),
+      text("text", "Texto", "Camadas quentes para os dias frios que vêm aí.", 120),
+      text("buttonLabel", "Texto do link", "Ver a coleção", 40),
+      link("link", "Link", "/store"),
+    ],
+  },
+  {
+    type: "review",
+    label: "Avaliação",
+    icon: "star",
+    titleField: "name",
+    fields: [
+      text("name", "Nome", "Mariana S.", 40),
+      text("city", "Cidade", "São Paulo, SP", 40),
+      textarea("text", "Depoimento", "O moletom é incrivelmente macio e o caimento é perfeito.", 300),
+      slider("stars", "Estrelas", 1, 5, "", 5),
+    ],
+  },
+  {
+    type: "faq-item",
+    label: "Pergunta",
+    icon: "question",
+    titleField: "question",
+    fields: [
+      text("question", "Pergunta", "Quanto tempo leva a entrega?", 120),
+      textarea("answer", "Resposta", "Os pedidos são despachados em até 1 dia útil.", 500),
+    ],
   },
   {
     type: "footer-link",
@@ -291,6 +436,12 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
       // 0 desliga. Só ligue com o mesmo número de parcelas sem juros que o pagamento oferece.
       slider("installments", "Parcelas sem juros mostradas", 0, 12, "x", 0),
     ],
+  },
+  {
+    id: "code",
+    label: "Código",
+    // CSS aplicado à loja inteira. Também dá para editar na tela Código, com mais espaço.
+    fields: [{ kind: "css", id: "customCss", label: "CSS da loja", default: "", max: 5000 }],
   },
 ];
 

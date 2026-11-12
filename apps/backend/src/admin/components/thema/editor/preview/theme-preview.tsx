@@ -1,5 +1,6 @@
-import { ArrowUturnLeft, ChatBubbleLeftRight, EyeSlash, ShieldCheck, SquaresPlus, Star, Trash, TruckFast } from "@medusajs/icons";
+import { ArrowUturnLeft, ChatBubbleLeftRight, EyeSlash, ShieldCheck, SquaresPlus, Star, StarSolid, Trash, TruckFast } from "@medusajs/icons";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { sanitizeHtml } from "../../../../../lib/thema/html";
 import { schemeOf } from "../../../../../lib/thema/ops";
 import { parseRich } from "../../../../../lib/thema/richtext";
 import { sectionDef } from "../../../../../lib/thema/schema";
@@ -44,9 +45,17 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-/** Fundo pronto (ph:blue) ou imagem https. */
+/** Fundo pronto (ph:blue), foto de produto da loja (product:N, aqui um degradê com etiqueta) ou imagem https. */
 function Media({ value, className = "" }: { value: string; className?: string }) {
   if (value.startsWith("ph:")) return <div className={`tp-ph tp-ph-${value.slice(3)} ${className}`} style={{ width: "100%", height: "100%" }} />;
+  if (value.startsWith("product:")) {
+    const n = Number(value.slice(8)) || 1;
+    return (
+      <div className={`tp-ph tp-ph-${PLACEHOLDER_CYCLE[(n - 1) % 4]} tp-product-ph ${className}`} style={{ width: "100%", height: "100%" }}>
+        <span>Foto do produto {n}</span>
+      </div>
+    );
+  }
   return <img className={`tp-img ${className}`} src={value} alt="" />;
 }
 
@@ -217,7 +226,7 @@ function Slideshow({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
             <div className={`tp-slide-body ${st.align === "center" ? "center" : ""}`}>
               <div className="tp-page">
                 {str(st.eyebrow) ? <p style={{ textTransform: "uppercase", letterSpacing: "0.2em", fontSize: "0.75em", marginBottom: 12 }}>{str(st.eyebrow)}</p> : null}
-                <h2>{str(st.heading)}</h2>
+                <h2 className={st.headingSize === "small" ? "tp-h-small" : undefined}>{str(st.heading)}</h2>
                 <p><Rich text={str(st.body)} /></p>
                 <Button label={str(st.buttonLabel)} href={str(st.buttonLink)} />
               </div>
@@ -230,6 +239,170 @@ function Slideshow({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
           </div>
         ) : null}
       </div>
+    </SectionFrame>
+  );
+}
+
+function Hero({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const s = section.settings;
+  const center = s.align === "center";
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <div className={`tp-hero tp-h-${str(s.height, "medium")}${s.useImage ? " has-image" : ""}`}>
+        {s.useImage ? <div className="tp-slide-bg"><Media value={str(s.image, "ph:dark")} /><div className="tp-hero-shade" /></div> : null}
+        <div className={`tp-hero-body tp-page${center ? " center" : ""}`}>
+          {str(s.eyebrow) ? <p className="tp-eyebrow">{str(s.eyebrow)}</p> : null}
+          <h2>{str(s.heading)}</h2>
+          {str(s.body) ? <p className="tp-hero-text">{str(s.body)}</p> : null}
+          <div className="tp-hero-actions">
+            <Button label={str(s.primaryLabel)} href={str(s.primaryLink)} />
+            <Button label={str(s.secondaryLabel)} href={str(s.secondaryLink)} outline />
+          </div>
+        </div>
+      </div>
+    </SectionFrame>
+  );
+}
+
+const SAMPLE_CATEGORIES = ["Camisetas", "Moletons", "Calças", "Acessórios", "Shorts", "Jaquetas", "Vestidos", "Calçados"];
+
+function CategoryList({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const count = num(section.settings.count, 4);
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-row-head">
+          {str(section.settings.heading) ? <h2 className="tp-h2">{str(section.settings.heading)}</h2> : <span />}
+          {section.settings.showAll !== false ? <a href="/store" className="tp-link">{ctx.content.copy.viewAll}</a> : null}
+        </div>
+        <div className="tp-grid" style={{ "--cols": Math.min(4, count) } as CSSProperties}>
+          {SAMPLE_CATEGORIES.slice(0, count).map((name, i) => (
+            <a key={name} className="tp-card" href="/store">
+              <div className={`tp-ph tp-ph-${PLACEHOLDER_CYCLE[i % 4]} tp-tall`} />
+              <p className="tp-card-title">{name}</p>
+            </a>
+          ))}
+        </div>
+      </Inner>
+    </SectionFrame>
+  );
+}
+
+function ProductGrid({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const s = section.settings;
+  const count = num(s.count, 8);
+  const items = s.source === "title" ? [...SAMPLE_PRODUCTS].sort((a, b) => a.title.localeCompare(b.title)) : SAMPLE_PRODUCTS;
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-row-head">
+          <div>
+            {str(s.heading) ? <h2 className="tp-h2" style={{ marginBottom: 0 }}>{str(s.heading)}</h2> : null}
+            {str(s.subheading) ? <p className="tp-sub">{str(s.subheading)}</p> : null}
+          </div>
+          <a href="/store" className="tp-link">{ctx.content.copy.viewAll}</a>
+        </div>
+        <div className="tp-grid" style={{ "--cols": 4, marginTop: 24 } as CSSProperties}>
+          {items.slice(0, count).map((p, i) => (
+            <div key={p.id} className="tp-card">
+              <div className={`tp-ph tp-ph-${PLACEHOLDER_CYCLE[i % 4]} tp-tall`} />
+              <div className="tp-card-row">
+                <p className="tp-card-title">{p.title}</p>
+                {s.price !== false ? <p className="tp-price">{p.price}</p> : null}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Inner>
+    </SectionFrame>
+  );
+}
+
+function BannerPair({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const blocks = visible(section.blocks);
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-grid" style={{ "--cols": Math.max(1, blocks.length) } as CSSProperties}>
+          {blocks.map((b) => (
+            <BlockBox key={b.id} block={b} ctx={ctx} className="tp-banner">
+              <Media value={str(b.settings.image, "product:1")} />
+              <div className="tp-banner-shade" />
+              <div className="tp-banner-body">
+                {str(b.settings.eyebrow) ? <p className="tp-eyebrow">{str(b.settings.eyebrow)}</p> : null}
+                <h3>{str(b.settings.heading)}</h3>
+                <p>{str(b.settings.text)}</p>
+                {str(b.settings.buttonLabel) ? <a href={safeHref(str(b.settings.link))} className="tp-link">{str(b.settings.buttonLabel)}</a> : null}
+              </div>
+            </BlockBox>
+          ))}
+        </div>
+      </Inner>
+    </SectionFrame>
+  );
+}
+
+function Testimonials({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const s = section.settings;
+  const blocks = visible(section.blocks);
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-center">
+          {str(s.heading) ? <h2 className="tp-h2" style={{ marginBottom: 0 }}>{str(s.heading)}</h2> : null}
+          {str(s.subheading) ? <p className="tp-sub">{str(s.subheading)}</p> : null}
+        </div>
+        <div className="tp-grid" style={{ "--cols": Math.min(3, Math.max(1, blocks.length)), marginTop: 32 } as CSSProperties}>
+          {blocks.map((b) => (
+            <BlockBox key={b.id} block={b} ctx={ctx} className="tp-review">
+              <div className="tp-stars" aria-label={`${num(b.settings.stars, 5)} de 5`}>
+                {Array.from({ length: num(b.settings.stars, 5) }).map((_, i) => <StarSolid key={i} aria-hidden />)}
+              </div>
+              <p className="tp-review-text">“{str(b.settings.text)}”</p>
+              <p className="tp-review-name">{str(b.settings.name)}</p>
+              <p className="tp-review-city">{str(b.settings.city)}</p>
+            </BlockBox>
+          ))}
+        </div>
+      </Inner>
+    </SectionFrame>
+  );
+}
+
+function Faq({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  const s = section.settings;
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-faq">
+          <div>
+            {str(s.heading) ? <h2 className="tp-h2" style={{ marginBottom: 0 }}>{str(s.heading)}</h2> : null}
+            <p className="tp-sub">
+              {str(s.subheading)} {str(s.contactLabel) ? <a href={safeHref(str(s.contactLink))} className="tp-link">{str(s.contactLabel)}</a> : null}
+            </p>
+          </div>
+          <div className="tp-faq-list">
+            {visible(section.blocks).map((b) => (
+              <BlockBox key={b.id} block={b} ctx={ctx}>
+                <details open={ctx.selection?.blockId === b.id}>
+                  <summary>{str(b.settings.question)}<span aria-hidden>+</span></summary>
+                  <p>{str(b.settings.answer)}</p>
+                </details>
+              </BlockBox>
+            ))}
+          </div>
+        </div>
+      </Inner>
+    </SectionFrame>
+  );
+}
+
+function CustomHtml({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
+  return (
+    <SectionFrame section={section} ctx={ctx}>
+      <Inner section={section}>
+        <div className="tp-html" dangerouslySetInnerHTML={{ __html: sanitizeHtml(str(section.settings.html)) }} />
+      </Inner>
     </SectionFrame>
   );
 }
@@ -305,6 +478,7 @@ function ImageWithText({ section, ctx }: { section: Section; ctx: PreviewCtx }) 
         <div className={`tp-iwt ${s.side === "right" ? "right" : ""}`}>
           <div className="tp-media"><Media value={str(s.image, "ph:blue")} /></div>
           <div>
+            {str(s.eyebrow) ? <p className="tp-eyebrow">{str(s.eyebrow)}</p> : null}
             <h2 className="tp-h2" style={{ marginBottom: 0 }}>{str(s.heading)}</h2>
             <p><Rich text={str(s.body)} /></p>
             <Button label={str(s.buttonLabel)} href={str(s.buttonLink)} />
@@ -370,6 +544,7 @@ function Newsletter({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
             <input type="email" placeholder={str(s.placeholder)} aria-label={str(s.placeholder)} readOnly />
             <button type="button" className="tp-btn">{str(s.buttonLabel) || ctx.content.copy.subscribe}</button>
           </form>
+          {str(s.note) ? <p className="tp-note">{str(s.note)}</p> : null}
         </div>
       </Inner>
     </SectionFrame>
@@ -472,6 +647,13 @@ const RENDERERS: Record<string, (p: { section: Section; ctx: PreviewCtx }) => Re
   "announcement-bar": AnnouncementBar,
   header: Header,
   slideshow: Slideshow,
+  hero: Hero,
+  "category-list": CategoryList,
+  "product-grid": ProductGrid,
+  "banner-pair": BannerPair,
+  testimonials: Testimonials,
+  faq: Faq,
+  "custom-html": CustomHtml,
   "collection-list": CollectionList,
   "featured-collection": FeaturedCollection,
   "rich-text": RichText,
@@ -512,12 +694,15 @@ export function ThemePreview({ ctx }: { ctx: PreviewCtx }) {
 
   const body = content.templates[ctx.templateKey] ?? [];
   const outlineButtons = s.buttonStyle === "outline";
+  // CSS da loja: o mesmo que a vitrine aplica. Sem "<" nem @import, para não sair do <style>.
+  const customCss = str(s.customCss).replace(/</g, "").replace(/@import[^;]*;?/gi, "");
   return (
     <div
       className={`tp-root${ctx.inspector && ctx.interactive ? " inspect" : ""}${outlineButtons ? " tp-outline-buttons" : ""}`}
       style={vars}
     >
       {outlineButtons ? <style dangerouslySetInnerHTML={{ __html: ".tp-root.tp-outline-buttons .tp-btn:not(.outline){background:transparent;color:var(--s-btn-bg)}" }} /> : null}
+      {customCss.trim() ? <style dangerouslySetInnerHTML={{ __html: customCss }} /> : null}
       {content.header.map((sec) => renderSection(sec, ctx))}
       {body.map((sec) => renderSection(sec, ctx))}
       {content.footer.map((sec) => renderSection(sec, ctx))}

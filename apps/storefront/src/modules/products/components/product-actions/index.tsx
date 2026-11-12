@@ -7,6 +7,7 @@ import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
+import ErrorMessage from "@modules/checkout/components/error-message"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import ProductTabs from "@modules/products/components/product-tabs"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -48,6 +49,7 @@ export default function ProductActions({
   const [quantity, setQuantity] = useState<number>(1)
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [addError, setAddError] = useState<string | null>(null)
   const countryCode = useParams().countryCode as string
   const locale = useParams().locale as string
 
@@ -118,15 +120,20 @@ export default function ProductActions({
     if (!selectedVariant?.id) return null
 
     setIsAdding(true)
+    setAddError(null)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity,
-      countryCode,
-    })
-    notifyCartUpdated()
-
-    setIsAdding(false)
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity,
+        countryCode,
+      })
+      notifyCartUpdated()
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -272,6 +279,7 @@ export default function ProductActions({
               ? t("Out of stock")
               : t("Add to Cart")}
           </Button>
+          <ErrorMessage error={addError} data-testid="add-to-cart-error-message" />
         </form>
 
         {/* 5.1. Calculadora de Frete por CEP */}

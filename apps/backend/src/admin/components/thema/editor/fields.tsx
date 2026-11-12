@@ -490,7 +490,7 @@ const CssF = ({
             onChange={(e) => onChange(e.target.value, true)}
           />
           <Hint>
-            Vale só para esta seção. {value.length}/{f.max}
+            {f.id === "customCss" ? "Vale para a loja inteira." : "Vale só para esta seção."} {value.length}/{f.max}
           </Hint>
         </div>
       ) : null}

@@ -37,13 +37,14 @@ function ThemaAnnouncements({ theme }: { theme: ThemaContent }) {
     })
 }
 
-export default async function Nav() {
+/** `theme` força um tema (a pré-visualização do editor usa o rascunho); sem ele vale o tema publicado, se ligado. */
+export default async function Nav({ theme: override }: { theme?: ThemaContent } = {}) {
   const t = getT()
   const [regions, locales, currentLocale, theme] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
-    getActiveTheme(),
+    override ? Promise.resolve(override) : getActiveTheme(),
   ])
 
   // Sem tema ligado na loja, tudo segue como antes.
