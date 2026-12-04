@@ -109,7 +109,7 @@ export const AccessMenu = ({
         {needsPassword && (
           <Text size="small" className="text-ui-fg-error" role="alert">
             Defina uma senha antes de tornar a loja privada.{" "}
-            <Link to="/thema/preferencias" className="underline">
+            <Link to="/temas/preferencias" className="underline">
               Ir para Preferências
             </Link>
           </Text>

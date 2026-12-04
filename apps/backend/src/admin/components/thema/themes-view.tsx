@@ -4,6 +4,7 @@ import {
   ArrowUpTray,
   EllipsisHorizontal,
   Eye,
+  Pencil,
   Photo,
   Plus,
   SquaresPlus,
@@ -16,6 +17,8 @@ import {
   DropdownMenu,
   Heading,
   IconButton,
+  Input,
+  Label,
   Prompt,
   Skeleton,
   Text,
@@ -35,6 +38,7 @@ import {
 import { formatWhen } from "../../lib/thema/format"
 import { downloadThemeZip, readThemeZip } from "../../lib/thema/zip"
 import { AccessMenu } from "./access-menu"
+import { ThemeThumbnail } from "./theme-thumbnail"
 
 function useOverview() {
   const [data, setData] = useState<Overview | null>(null)
@@ -56,12 +60,13 @@ function useOverview() {
   return { data, error, reload: load }
 }
 
-/** Menu "…" de um tema: Ver prévia, Duplicar, Baixar zip e, nos rascunhos, Excluir. */
+/** Menu "…" de um tema: Ver prévia, Renomear, Duplicar, Baixar zip e, nos rascunhos, Excluir. */
 const ThemeMenu = ({
   theme,
   atLimit,
   busy,
   onDark,
+  onRename,
   onDuplicate,
   onDownload,
   onDelete,
@@ -71,6 +76,7 @@ const ThemeMenu = ({
   busy: boolean
   /** Sobre o cartão escuro do tema publicado: o ícone precisa de cor clara. */
   onDark?: boolean
+  onRename: () => void
   onDuplicate: () => void
   onDownload: () => void
   onDelete?: () => void
@@ -89,10 +95,14 @@ const ThemeMenu = ({
     </DropdownMenu.Trigger>
     <DropdownMenu.Content align="end">
       <DropdownMenu.Item className="gap-x-2" asChild>
-        <Link to={`/thema/temas/${theme.id}/visualizar`}>
+        <Link to={`/temas/${theme.id}/visualizar`}>
           <Eye className="text-ui-fg-subtle" />
           Ver prévia
         </Link>
+      </DropdownMenu.Item>
+      <DropdownMenu.Item className="gap-x-2" onClick={onRename}>
+        <Pencil className="text-ui-fg-subtle" />
+        Renomear
       </DropdownMenu.Item>
       <DropdownMenu.Item
         className="gap-x-2"
@@ -121,7 +131,7 @@ const ThemeMenu = ({
 
 const EditLink = ({ theme }: { theme: ThemeMeta }) => (
   <Button size="small" variant="secondary" asChild>
-    <Link to={`/thema/temas/${theme.id}/editor`} aria-label={`Editar tema ${theme.name}`}>
+    <Link to={`/temas/${theme.id}/editor`} aria-label={`Editar tema ${theme.name}`}>
       Editar tema
     </Link>
   </Button>
@@ -142,6 +152,7 @@ export const ThemesView = () => {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [publishing, setPublishing] = useState<ThemeMeta | null>(null)
   const [deleting, setDeleting] = useState<ThemeMeta | null>(null)
+  const [renaming, setRenaming] = useState<{ theme: ThemeMeta; name: string } | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   if (error && !data) {
@@ -218,6 +229,12 @@ export const ThemesView = () => {
       return `“${theme.name}” agora é o tema da loja.`
     })
 
+  const rename = (t: ThemeMeta, name: string) =>
+    run(t.id, async () => {
+      const { theme } = await themaApi.renameTheme(t.id, name)
+      return `Renomeamos para “${theme.name}”.`
+    })
+
   const remove = (t: ThemeMeta) =>
     run(t.id, async () => {
       await themaApi.deleteTheme(t.id)
@@ -230,7 +247,7 @@ export const ThemesView = () => {
         {/* Prévia do tema publicado: a loja de verdade dentro do painel. "Abrir loja" vai para a vitrine em outra aba. */}
         {main ? (
           <Button size="small" asChild>
-            <Link to={`/thema/temas/${main.id}/visualizar`} aria-label={`Ver prévia do tema ${main.name}`}>
+            <Link to={`/temas/${main.id}/visualizar`} aria-label={`Ver prévia do tema ${main.name}`}>
               <Eye />
               Ver prévia
             </Link>
@@ -272,43 +289,34 @@ export const ThemesView = () => {
         <AccessMenu store={store} onChanged={reload} />
       </div>
 
-      <Container className="p-0">
-        <section
-          role="region"
-          aria-label="Desempenho da loja nos últimos 30 dias"
-          className="px-6 py-4"
-        >
-          <Text size="small" className="text-ui-fg-subtle">
-            Sem dados nos últimos 30 dias. A medição de LCP, INP e CLS ainda não está ligada: ela
-            precisa de um script na vitrine que registre os visitantes reais.
-          </Text>
-        </section>
-      </Container>
-
       {main ? (
         <Container
           role="region"
           aria-label="Tema publicado"
-          className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary flex min-h-[200px] flex-wrap items-end gap-3 p-6"
+          className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary flex flex-col gap-y-4 p-6"
         >
-          <div className="mr-auto min-w-0">
-            <Heading level="h2" className="truncate text-ui-contrast-fg-primary" title={main.name}>
-              {main.name}
-            </Heading>
-            <Text size="small" className="text-ui-contrast-fg-secondary">
-              {main.versionLabel ? `${main.versionLabel} · ` : ""}Salvo{" "}
-              {formatWhen(main.lastSavedAt, store.timeZone)}
-            </Text>
+          <ThemeThumbnail key={main.id} themeId={main.id} name={main.name} />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="mr-auto min-w-0">
+              <Heading level="h2" className="truncate text-ui-contrast-fg-primary" title={main.name}>
+                {main.name}
+              </Heading>
+              <Text size="small" className="text-ui-contrast-fg-secondary">
+                {main.versionLabel ? `${main.versionLabel} · ` : ""}Salvo{" "}
+                {formatWhen(main.lastSavedAt, store.timeZone)}
+              </Text>
+            </div>
+            <EditLink theme={main} />
+            <ThemeMenu
+              theme={main}
+              atLimit={atLimit}
+              busy={busyId === main.id || busyId === `zip-${main.id}`}
+              onDark
+              onRename={() => setRenaming({ theme: main, name: main.name })}
+              onDuplicate={() => duplicate(main)}
+              onDownload={() => download(main)}
+            />
           </div>
-          <EditLink theme={main} />
-          <ThemeMenu
-            theme={main}
-            atLimit={atLimit}
-            busy={busyId === main.id || busyId === `zip-${main.id}`}
-            onDark
-            onDuplicate={() => duplicate(main)}
-            onDownload={() => download(main)}
-          />
         </Container>
       ) : (
         <Container className="flex flex-col gap-y-1 p-6">
@@ -378,6 +386,7 @@ export const ThemesView = () => {
                       theme={t}
                       atLimit={atLimit}
                       busy={busyId === t.id || busyId === `zip-${t.id}`}
+                      onRename={() => setRenaming({ theme: t, name: t.name })}
                       onDuplicate={() => duplicate(t)}
                       onDownload={() => download(t)}
                       onDelete={() => setDeleting(t)}
@@ -461,6 +470,50 @@ export const ThemesView = () => {
               }}
             >
               Publicar
+            </Prompt.Action>
+          </Prompt.Footer>
+        </Prompt.Content>
+      </Prompt>
+
+      <Prompt open={renaming !== null} onOpenChange={(o) => !o && setRenaming(null)}>
+        <Prompt.Content>
+          <Prompt.Header>
+            <Prompt.Title>Renomear tema</Prompt.Title>
+            <Prompt.Description>Escolha o nome que vai aparecer na lista de temas.</Prompt.Description>
+          </Prompt.Header>
+          <div className="flex flex-col gap-y-2 px-6 pb-2">
+            <Label htmlFor="thema-rename" size="small" weight="plus">
+              Nome do tema
+            </Label>
+            <Input
+              id="thema-rename"
+              autoFocus
+              maxLength={60}
+              value={renaming?.name ?? ""}
+              onChange={(e) => setRenaming((r) => (r ? { ...r, name: e.target.value } : r))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && renaming && renaming.name.trim()) {
+                  e.preventDefault()
+                  const { theme, name } = renaming
+                  setRenaming(null)
+                  void rename(theme, name.trim())
+                }
+              }}
+            />
+          </div>
+          <Prompt.Footer>
+            <Prompt.Cancel>Cancelar</Prompt.Cancel>
+            <Prompt.Action
+              disabled={!renaming || !renaming.name.trim() || renaming.name.trim() === renaming.theme.name}
+              onClick={() => {
+                const r = renaming
+                setRenaming(null)
+                if (r) {
+                  void rename(r.theme, r.name.trim())
+                }
+              }}
+            >
+              Salvar
             </Prompt.Action>
           </Prompt.Footer>
         </Prompt.Content>

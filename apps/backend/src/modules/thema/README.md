@@ -8,6 +8,7 @@ Gerencia os temas da loja e o editor de temas do painel (menu **Thema**). Segue 
 |---|---|
 | `thema_theme` | Um tema por linha: nome, `role` (`main` ou `unpublished`), versão, origem, data de gravação e o **conteúdo editável** inteiro em `content` (JSON). `content_version` sobe a cada gravação. |
 | `thema_setting` | Uma linha por área: `thema-store:v1` (Pública/Privada e data do lançamento) e `thema-private:v1` (hash da senha, mensagem aos visitantes e opção B2B). |
+| `thema_page` | Uma página da loja por linha: título, endereço (`handle`), `visibility` (`visible` ou `hidden`), conteúdo em texto e a listagem em buscadores (`meta_title`, `meta_description`). |
 
 Regras garantidas pelo banco: no máximo **um** tema publicado (índice único parcial `IDX_thema_theme_one_main`).
 
@@ -28,10 +29,14 @@ Regras garantidas pelo banco: no máximo **um** tema publicado (índice único p
 | `POST /themes` | Cria a partir de `duplicateFrom` (id), `catalogId` ou `import` (o `theme.json` de um zip). |
 | `DELETE /themes/:id` | Exclui um rascunho. |
 | `POST /themes/:id/publish` | Publica um rascunho. |
+| `POST /themes/:id/rename` | Renomeia um tema: `{ name }`. Não muda o conteúdo nem a versão. |
 | `GET /themes/:id/content` | Conteúdo do tema para o editor. |
 | `POST /themes/:id/content` | Grava `{ baseVersion, content, force? }`. |
 | `GET /settings` | Acesso à loja e modo privado, sem a senha. |
 | `POST /settings` | Grava `{ visibility }` ou `{ private: { enabled, password?, visitorMessage, b2bOnly } }`. |
+| `GET /pages` | Lista as páginas, da mais recente para a mais antiga. |
+| `POST /pages` | Cria `{ title, visibility?, content? }`. |
+| `DELETE /pages/:id` | Exclui uma página (soft delete). |
 
 O corpo de `POST /themes/:id/content` aceita até 5 MB, o mesmo teto do checkout.
 
@@ -57,7 +62,7 @@ Na tela Temas, **Importar tema** recebe um zip e **Baixar zip** (menu "…" de c
 
 ## Painel
 
-`src/admin/routes/thema`: Temas, Preferências e Ajuda como abas; Editor, Código e Visualizar em `temas/:id/...`.
+`src/admin/routes/temas`: Temas, Preferências e Ajuda como abas; Editor, Código e Visualizar em `temas/:id/...`.
 
 ## Variáveis de ambiente
 
@@ -79,7 +84,7 @@ Nenhum emitido por enquanto.
 
 ## Tema Avallio, exportação e código
 
-- O catálogo tem dois temas: **Avallio** (página inicial completa: `hero`, `icons-with-text`, `category-list`, `product-grid`, `banner-pair`, `image-with-text`, `testimonials`, `faq`, `newsletter`) e **Medusa** (vitrine original). `src/lib/thema/seed.ts` monta os dois; `npx medusa exec ./src/scripts/publish-avallio-theme.ts` cria, publica e liga o Avallio na loja.
+- O catálogo tem o tema **Avallio** (página inicial completa: `hero`, `icons-with-text`, `category-list`, `product-grid`, `banner-pair`, `image-with-text`, `testimonials`, `faq`, `newsletter`) `src/lib/thema/seed.ts` monta o tema; `npx medusa exec ./src/scripts/publish-avallio-theme.ts` cria, publica e liga o Avallio na loja.
 - Campos de imagem aceitam `product:N` (foto do N-ésimo produto mais recente da loja), além de `ph:*` e `https`.
 - Exportação: menu "…" do editor e tela Código baixam o tema em zip ou `theme.json`, com o conteúdo da tela (salvo ou não).
 - Código: a tela Código tem abas `theme.json` e `CSS da loja` (`settings.customCss`, até 5 MB no total do tema e 5000 caracteres no CSS). Cada seção tem `css` próprio, aplicado em `#sec-<id>`. A seção `custom-html` aceita HTML, limpo por `src/lib/thema/html.ts` (cópia igual em `apps/storefront/src/modules/thema/sanitize-html.ts`).
@@ -95,7 +100,6 @@ Na página inicial, o quadro de pré-visualização do editor é a **vitrine de 
 
 ## O que ainda não existe
 
-- A medição de desempenho (LCP, INP, CLS) não está ligada: a tela mostra "sem dados".
 - As seções do corpo das páginas de produto, coleção, carrinho e conteúdo ainda usam o layout atual (cabeçalho e rodapé já seguem o tema).
 - Imagens dentro do zip: imagens do tema continuam como endereços `https`.
 - Criar tema em branco e atualização de versão de tema.

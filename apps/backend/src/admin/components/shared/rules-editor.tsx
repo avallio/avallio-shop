@@ -1,8 +1,9 @@
 import {
   RULES_DEFAULTS,
   RULES_LIMITS,
+  OTHER_RULE_KEYS,
   getRulesSettings,
-  saveRulesSettings,
+  saveRulesFields,
   validateRules,
   type AllowedBuyers,
   type PreferredPayment,
@@ -87,15 +88,6 @@ const groups: {
     ],
   },
   {
-    title: "Página do carrinho",
-    items: [
-      {
-        key: "showShippingCalcInCart",
-        label: "Mostrar o cálculo de frete no carrinho",
-      },
-    ],
-  },
-  {
     title: "Upsell",
     items: [
       {
@@ -109,7 +101,7 @@ const groups: {
 export const RulesEditor = () => {
   const f = useSettingsForm(
     getRulesSettings,
-    saveRulesSettings,
+    (draft) => saveRulesFields(draft, OTHER_RULE_KEYS),
     validateRules,
     RULES_DEFAULTS
   )
@@ -155,15 +147,6 @@ export const RulesEditor = () => {
           unit={`pedidos (mínimo ${RULES_LIMITS.dailyMin})`}
           onChange={(v) => set("dailyCardLimitPerIp", v)}
           error={errors.dailyCardLimitPerIp}
-        />
-        <NumberStepper
-          label="Máximo de itens por pedido"
-          value={draft.maxItemsPerOrder}
-          min={RULES_LIMITS.itemsMin}
-          max={RULES_LIMITS.itemsMax}
-          unit="itens"
-          onChange={(v) => set("maxItemsPerOrder", v)}
-          error={errors.maxItemsPerOrder}
         />
         <TextareaField
           label="Texto de observação sobre a entrega"

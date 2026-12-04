@@ -9,6 +9,7 @@ import {
   PolicyPage,
   ShippingSummary,
 } from "@modules/policies/templates"
+import ThemaTemplateFrame from "@modules/thema/components/template-frame"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -33,20 +34,22 @@ export default async function ShippingPage(props: {
   const { current, currencyCode } = await getStorePolicies(countryCode)
 
   return (
-    <PolicyPage title={t("Shipping information")}>
-      {current ? (
-        <>
-          <p>
-            {t("Orders to")}{" "}{countryCode.toUpperCase()}{" "}{t("ship with the following rates and delivery times.")}
-          </p>
-          <ShippingSummary policies={current} currencyCode={currencyCode} />
-          <p className="text-ui-fg-subtle">
-            {t("Available shipping methods and final costs are shown at checkout.")}
-          </p>
-        </>
-      ) : (
-        <PoliciesUnavailable />
-      )}
-    </PolicyPage>
+    <ThemaTemplateFrame templateKey="page" countryCode={countryCode}>
+      <PolicyPage title={t("Shipping information")}>
+        {current ? (
+          <>
+            <p>
+              {t("Orders to")}{" "}{countryCode.toUpperCase()}{" "}{t("ship with the following rates and delivery times.")}
+            </p>
+            <ShippingSummary policies={current} currencyCode={currencyCode} />
+            <p className="text-ui-fg-subtle">
+              {t("Available shipping methods and final costs are shown at checkout.")}
+            </p>
+          </>
+        ) : (
+          <PoliciesUnavailable />
+        )}
+      </PolicyPage>
+    </ThemaTemplateFrame>
   )
 }

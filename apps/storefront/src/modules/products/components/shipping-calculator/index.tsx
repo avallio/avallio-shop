@@ -47,11 +47,11 @@ export default function ShippingCalculator({
     setError(null)
 
     try {
-      // Usar a rota interna do Medusa ou chamada direta com fallback
+      // Usar a rota interna da Avallio ou chamada direta com fallback
       const backendUrl =
-        process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL || "http://localhost:9000"
+        process.env.NEXT_PUBLIC_AVALLIO_BACKEND_URL || "http://localhost:9000"
       const publishableKey =
-        process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY || ""
+        process.env.NEXT_PUBLIC_AVALLIO_PUBLISHABLE_KEY || ""
 
       const res = await fetch(`${backendUrl}/store/shipping`, {
         method: "POST",

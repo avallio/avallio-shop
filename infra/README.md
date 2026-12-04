@@ -23,7 +23,7 @@ O script gera `infra/.env` com segredos aleatórios, migra o banco e sobe tudo. 
 Crie o seu usuário do painel:
 
 ```bash
-docker compose exec medusa-server /app/node_modules/.bin/medusa user -e voce@empresa.com -p SUA_SENHA
+docker compose exec avallio-server /app/node_modules/.bin/medusa user -e voce@empresa.com -p SUA_SENHA
 ```
 
 ## Parar
@@ -39,7 +39,7 @@ Os containers voltam sozinhos ao abrir o Docker, a menos que tenham sido parados
 ## Escalar
 
 ```bash
-docker compose up -d --scale medusa-server=2 --scale medusa-worker=2
+docker compose up -d --scale avallio-server=2 --scale avallio-worker=2
 ```
 
 O Caddy descobre as novas réplicas da API sozinho.
@@ -65,13 +65,31 @@ O serviço `db-backup` grava uma cópia em `infra/backups/` ao iniciar e depois 
 
 **Essa cópia fica no mesmo servidor e pode perder até 24 horas de pedidos.** Serve para começar. Em produção, envie para fora do servidor e use pgBackRest (fase 3 do projeto).
 
-Para restaurar, troque `medusa-AAAAMMDD-HHMMSS.dump` pelo arquivo desejado. **Isto sobrescreve o banco atual:**
+Para restaurar, troque `avallio-AAAAMMDD-HHMMSS.dump` pelo arquivo desejado. **Isto sobrescreve o banco atual:**
 
 ```bash
-docker compose stop medusa-server medusa-worker storefront
-docker compose exec db-backup pg_restore -d medusa --clean --if-exists --no-owner /backups/medusa-AAAAMMDD-HHMMSS.dump
-docker compose start medusa-server medusa-worker storefront
+docker compose stop avallio-server avallio-worker storefront
+docker compose exec db-backup pg_restore -d avallio --clean --if-exists --no-owner /backups/avallio-AAAAMMDD-HHMMSS.dump
+docker compose start avallio-server avallio-worker storefront
 ```
+
+## Migrar uma instalação antiga (medusa -> avallio)
+
+Quem já tinha a plataforma rodando com os nomes antigos (`medusa` no banco, no usuário e no bucket S3) precisa rodar uma vez o script abaixo. Ele faz backup, renomeia o papel e o banco do Postgres, copia o bucket `medusa` para `avallio` e troca `/medusa/` por `/avallio/` nas URLs guardadas no banco.
+
+Antes de rodar, confira que os volumes estão preservados (nunca use `docker compose down -v`) e que o `infra/.env` tem `SCHEME` e `FILES_HOST`.
+
+```bash
+bash scripts/rename-to-avallio.sh
+```
+
+Depois, suba a stack com os nomes novos:
+
+```bash
+docker compose up -d --build
+```
+
+O bucket `medusa` e o backup `infra/backups/pre-avallio-*.dump` ficam no disco. Apague-os só depois de confirmar que a loja funciona. A retenção do `db-backup` reconhece os dois prefixos, `medusa-*.dump` e `avallio-*.dump`, então os backups antigos continuam sendo apagados.
 
 ## Teste de carga
 

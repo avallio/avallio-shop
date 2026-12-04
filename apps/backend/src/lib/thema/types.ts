@@ -21,13 +21,14 @@ export type Field =
   | (FieldBase & { kind: "textarea"; default: string; max: number })
   | (FieldBase & { kind: "richtext"; default: string; max: number })
   | (FieldBase & { kind: "link"; default: string })
-  | (FieldBase & { kind: "select"; options: Option[]; default: string; dynamic?: "collections" })
+  | (FieldBase & { kind: "select"; options: Option[]; default: string; dynamic?: "collections" | "menus" })
   | (FieldBase & { kind: "segmented"; options: Option[]; default: string })
   | (FieldBase & { kind: "slider"; min: number; max: number; step: number; unit: string; default: number })
   | (FieldBase & { kind: "checkbox"; default: boolean })
   | (FieldBase & { kind: "color"; default: string })
   | (FieldBase & { kind: "colorScheme"; default: string })
   | (FieldBase & { kind: "image"; default: string })
+  | (FieldBase & { kind: "logo"; default: string; maxSide: number })
   | (FieldBase & { kind: "css"; default: string; max: number })
   | (FieldBase & { kind: "heading" });
 
@@ -58,9 +59,25 @@ export interface ColorScheme {
   buttonText: string;
 }
 
+/** Página dentro de um menu: rótulo e link. */
+export interface MenuItem {
+  id: string;
+  label: string;
+  link: string;
+}
+
+/** Menu do tema (ex.: "Institucional"). Os rodapés escolhem quais menus mostrar. */
+export interface Menu {
+  id: string;
+  name: string;
+  items: MenuItem[];
+}
+
 export interface ThemeContent {
   /** Sobe a cada gravação. Serve para detectar edição em outra janela. */
   version: number;
+  /** Menus criados no tema, com as páginas de cada um */
+  menus: Menu[];
   /** Compartilhados por todas as páginas */
   header: Section[];
   footer: Section[];
@@ -99,6 +116,8 @@ export interface SettingsGroupDef {
   id: string;
   label: string;
   fields: Field[];
+  /** Grupo que só aparece no editor quando outro campo do tema tem este valor. */
+  visibleWhen?: { field: string; equals: Value };
 }
 
 export interface Ref {

@@ -52,7 +52,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
               <label
                 htmlFor={id}
                 className={clx(
-                  "flex items-center justify-center cursor-pointer border text-small-regular h-10 rounded-rounded p-2 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-disabled:cursor-not-allowed select-none",
+                  "flex items-center justify-center cursor-pointer border text-small-regular min-h-11 rounded-rounded px-3 py-2 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-black peer-disabled:cursor-not-allowed select-none",
                   {
                     "border-black bg-black text-white font-medium shadow-xs":
                       v === current,

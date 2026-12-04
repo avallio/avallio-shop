@@ -13,7 +13,7 @@
 	encode zstd gzip
 	reverse_proxy {
 		dynamic a {
-			name medusa-server
+			name avallio-server
 			port 9000
 			refresh 5s
 		}

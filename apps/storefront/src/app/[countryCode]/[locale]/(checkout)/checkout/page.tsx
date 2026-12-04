@@ -23,7 +23,8 @@ export default async function Checkout() {
   }
 
   const [customer, shippingMethods, paymentMethods, settings, extras] = await Promise.all([
-    retrieveCustomer(),
+    // O checkout só usa nome, e-mail e telefone; baixar o histórico de pedidos aqui atrasa a página.
+    retrieveCustomer("first_name,last_name,email,phone"),
     listCartShippingMethods(cart.id),
     listCartPaymentMethods(cart.region?.id ?? ""),
     getCheckoutSettings(),

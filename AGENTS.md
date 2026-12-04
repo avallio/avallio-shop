@@ -2,7 +2,7 @@
 
 ## Overview
 
-Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` 2.x, Node 22.22+, PostgreSQL 15+) and an optional Next.js storefront.
+Avallio DTC Starter — a Turborepo workspace monorepo containing an Avallio backend (`@medusajs/medusa` 2.x, Node 22.22+, PostgreSQL 15+) and an optional Next.js storefront.
 
 ## Before You Start
 
@@ -36,8 +36,8 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 ```text
 .
 ├── apps/
-│   ├── backend/                  # Medusa application (@avallio/backend)
-│   │   ├── medusa-config.ts      # Medusa config: DB URL, CORS, secrets, modules
+│   ├── backend/                  # Avallio application (@avallio/backend)
+│   │   ├── medusa-config.ts      # Avallio config: DB URL, CORS, secrets, modules
 │   │   ├── integration-tests/    # setup.js (Jest setupFiles) and http/*.spec.ts suites
 │   │   └── src/
 │   │       ├── admin/            # Admin dashboard extensions (widgets/, routes/, i18n/)
@@ -53,7 +53,7 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 │   └── storefront/               # OPTIONAL Next.js storefront (@avallio/storefront)
 │       └── src/
 │           ├── app/              # Next.js App Router routes
-│           ├── lib/data/         # Server-side Medusa API calls (js-sdk)
+│           ├── lib/data/         # Server-side Avallio API calls (js-sdk)
 │           └── modules/          # Feature UI: cart, checkout, products, account, order...
 ├── eslint.config.ts              # Root ESLint: @medusajs/eslint-plugin recommended
 └── turbo.json                    # Task graph: build, dev, start, lint, test, seed
@@ -219,7 +219,7 @@ claude mcp add --transport http medusa-cloud https://cloud.medusajs.com/mcp # or
 - Editing a custom module's model without running `<pm> exec medusa db:generate <module>` — the migration is missing and the change silently never applies.
 - Writing raw SQL or importing DB clients directly in the backend instead of going through module services / workflows.
 - Guessing a Medusa API signature from memory when the package's `AGENTS.md` or the MCP server is available.
-- Calling the Medusa API from the storefront without `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`; requests fail with a publishable-key error, not an obvious 401.
+- Calling the Avallio API from the storefront without `NEXT_PUBLIC_AVALLIO_PUBLISHABLE_KEY`; requests fail with a publishable-key error, not an obvious 401.
 - Running the test task without a reachable PostgreSQL — integration suites need a live DB.
 - Silencing `@medusajs/*` ESLint rules instead of fixing the underlying pattern.
 

@@ -1,4 +1,4 @@
-import { ChevronDownMini, ChevronRightMini, Eye, EyeSlash, PlusMini, Trash } from "@medusajs/icons"
+import { ArrowDownMini, ArrowUpMini, ChevronDownMini, ChevronRightMini, Eye, EyeSlash, PlusMini, Trash } from "@medusajs/icons"
 import { clx } from "@medusajs/ui"
 import { useState, type DragEvent } from "react"
 import { listOf, nodeTitle } from "../../../../lib/thema/ops"
@@ -25,6 +25,8 @@ export interface TreeProps {
   onRemove: (ref: Ref) => void
   onMoveSection: (sectionId: string, toGroup: Group, toIndex: number) => void
   onMoveBlock: (blockId: string, toSectionId: string, toIndex: number) => void
+  /** Sobe ou desce um item uma posição (botões da árvore e Alt + setas). */
+  onNudge: (ref: Ref, dir: -1 | 1) => void
 }
 
 type Drag =
@@ -51,6 +53,11 @@ interface RowProps {
   onSelect: () => void
   onToggleHidden: () => void
   onRemove: () => void
+  /** Sem movimento quando o item é fixo ou já está na ponta da lista. */
+  canMoveUp: boolean
+  canMoveDown: boolean
+  onMoveUp: () => void
+  onMoveDown: () => void
   onDragStart: (e: DragEvent) => void
   onDragEnd: () => void
   onDragOver: (e: DragEvent, rect: DOMRect) => void
@@ -58,7 +65,7 @@ interface RowProps {
 }
 
 const actionBtn =
-  "hover:bg-ui-bg-base-hover inline-flex size-6 items-center justify-center rounded outline-none focus-visible:shadow-borders-focus"
+  "hover:bg-ui-bg-base-hover inline-flex size-7 items-center justify-center rounded outline-none focus-visible:shadow-borders-focus disabled:opacity-40"
 
 const Row = (p: RowProps) => {
   const indicator =
@@ -114,9 +121,16 @@ const Row = (p: RowProps) => {
         {p.title}
         {p.hidden ? <span className="sr-only"> (oculto)</span> : null}
       </button>
-      {p.hidden ? <EyeSlash aria-hidden className="size-4 shrink-0 group-focus-within:hidden group-hover:hidden" /> : null}
+      {p.hidden ? <EyeSlash aria-hidden className="size-4 shrink-0" /> : null}
       {p.fixed ? null : (
-        <span className="hidden shrink-0 items-center group-focus-within:flex group-hover:flex">
+        // No mouse aparecem ao passar o cursor ou focar; no toque (sem hover) ficam sempre visíveis.
+        <span className="hidden shrink-0 items-center group-focus-within:flex group-hover:flex [@media(hover:none)]:flex">
+          <button type="button" className={actionBtn} aria-label={`Mover ${p.title} para cima`} disabled={!p.canMoveUp} onClick={p.onMoveUp}>
+            <ArrowUpMini aria-hidden />
+          </button>
+          <button type="button" className={actionBtn} aria-label={`Mover ${p.title} para baixo`} disabled={!p.canMoveDown} onClick={p.onMoveDown}>
+            <ArrowDownMini aria-hidden />
+          </button>
           <button type="button" className={actionBtn} aria-label={`${p.hidden ? "Exibir" : "Ocultar"} ${p.title}`} onClick={p.onToggleHidden}>
             {p.hidden ? <Eye aria-hidden /> : <EyeSlash aria-hidden />}
           </button>
@@ -219,6 +233,10 @@ export const SectionTree = (props: TreeProps) => {
         onSelect={() => props.onSelect({ sectionId: section.id, blockId: block.id })}
         onToggleHidden={() => props.onToggleHidden({ sectionId: section.id, blockId: block.id })}
         onRemove={() => props.onRemove({ sectionId: section.id, blockId: block.id })}
+        canMoveUp={index > 0}
+        canMoveDown={index < section.blocks.length - 1}
+        onMoveUp={() => props.onNudge({ sectionId: section.id, blockId: block.id }, -1)}
+        onMoveDown={() => props.onNudge({ sectionId: section.id, blockId: block.id }, 1)}
         onDragStart={(e) => {
           e.stopPropagation()
           e.dataTransfer.effectAllowed = "move"
@@ -261,6 +279,10 @@ export const SectionTree = (props: TreeProps) => {
           }}
           onToggleHidden={() => props.onToggleHidden({ sectionId: section.id })}
           onRemove={() => props.onRemove({ sectionId: section.id })}
+          canMoveUp={index > 0}
+          canMoveDown={index < list.length - 1}
+          onMoveUp={() => props.onNudge({ sectionId: section.id }, -1)}
+          onMoveDown={() => props.onNudge({ sectionId: section.id }, 1)}
           onDragStart={(e) => {
             e.dataTransfer.effectAllowed = "move"
             e.dataTransfer.setData("text/plain", section.id)

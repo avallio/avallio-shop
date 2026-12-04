@@ -1,4 +1,4 @@
-export const CART_UPDATED_EVENT = "medusa:cart-updated"
+export const CART_UPDATED_EVENT = "avallio:cart-updated"
 
 /** Lets client-loaded cart UI refresh after a mutation on statically rendered pages. */
 export const notifyCartUpdated = () => {

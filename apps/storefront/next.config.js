@@ -13,6 +13,7 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
   transpilePackages: [
     "@medusajs/icons",
     "@headlessui/react",
@@ -52,9 +53,6 @@ const nextConfig = {
     fetches: {
       fullUrl: true,
     },
-  },
-  typescript: {
-    ignoreBuildErrors: true,
   },
   images: {
     unoptimized: true,

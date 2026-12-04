@@ -15,14 +15,14 @@ cd /d "%BASE_DIR%"
 set "STORE_DIR="
 if exist "%BASE_DIR%apps\backend\medusa-config.ts" (
     set "STORE_DIR=%BASE_DIR%"
-) else if exist "%BASE_DIR%my-medusa-store\apps\backend\medusa-config.ts" (
-    set "STORE_DIR=%BASE_DIR%my-medusa-store"
+) else if exist "%BASE_DIR%minha-avallio\apps\backend\medusa-config.ts" (
+    set "STORE_DIR=%BASE_DIR%minha-avallio"
 ) else if exist "%BASE_DIR%avallio-shop\apps\backend\medusa-config.ts" (
     set "STORE_DIR=%BASE_DIR%avallio-shop"
 ) else if exist "%BASE_DIR%..\apps\backend\medusa-config.ts" (
     set "STORE_DIR=%BASE_DIR%.."
-) else if exist "%BASE_DIR%..\my-medusa-store\apps\backend\medusa-config.ts" (
-    set "STORE_DIR=%BASE_DIR%..\my-medusa-store"
+) else if exist "%BASE_DIR%..\minha-avallio\apps\backend\medusa-config.ts" (
+    set "STORE_DIR=%BASE_DIR%..\minha-avallio"
 )
 
 if not defined STORE_DIR (

@@ -4,57 +4,52 @@ import { Suspense } from "react"
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import { listRegions } from "@lib/data/regions"
+import { getStoreName } from "@lib/data/checkout-settings"
 import { getActiveTheme } from "@lib/data/thema"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
-import AnnouncementBar from "@modules/thema/components/announcement-bar"
 import ThemaLink from "@modules/thema/components/thema-link"
 import type { ThemaContent } from "@modules/thema/types"
-
-const str = (value: unknown, fallback = "") => (typeof value === "string" ? value : fallback)
-
-/** Faixas de aviso visíveis do grupo de cabeçalho do tema, na ordem do editor. */
-function ThemaAnnouncements({ theme }: { theme: ThemaContent }) {
-  return theme.header
-    .filter((section) => section.type === "announcement-bar" && !section.hidden)
-    .map((section) => {
-      const scheme = theme.colorSchemes.find((s) => s.id === section.settings.scheme) ?? theme.colorSchemes[0]
-      const items = section.blocks
-        .filter((b) => !b.hidden)
-        .map((b) => ({ id: b.id, text: str(b.settings.text), link: str(b.settings.link) }))
-      return (
-        <AnnouncementBar
-          key={section.id}
-          items={items}
-          interval={typeof section.settings.interval === "number" ? section.settings.interval : 5}
-          bg={scheme?.bg}
-          color={scheme?.text}
-        />
-      )
-    })
-}
+import VitrineHeader from "./vitrine-header"
+import ThemaAnnouncements, { str } from "./thema-announcements"
 
 /** `theme` força um tema (a pré-visualização do editor usa o rascunho); sem ele vale o tema publicado, se ligado. */
 export default async function Nav({ theme: override }: { theme?: ThemaContent } = {}) {
   const t = getT()
-  const [regions, locales, currentLocale, theme] = await Promise.all([
+  const [regions, locales, currentLocale, theme, storeName] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
     override ? Promise.resolve(override) : getActiveTheme(),
+    getStoreName(),
   ])
 
   // Sem tema ligado na loja, tudo segue como antes.
   const header = theme?.header.find((section) => section.type === "header")
   const scheme = header && theme ? theme.colorSchemes.find((s) => s.id === header.settings.scheme) ?? theme.colorSchemes[0] : undefined
-  const storeName = theme ? str(theme.settings.storeName, "Avallio Shop") : "Avallio Shop"
   const logoLeft = header?.settings.logoPosition === "left"
   const sticky = header ? header.settings.sticky === true : true
   const showSearch = header ? header.settings.search !== false : true
   const menuLinks = header?.blocks.filter((b) => !b.hidden) ?? []
+
+  // Modelo vitrine: cabeçalho próprio, com busca, conta, rastreio e categorias em linha separada.
+  if (theme && header && theme.settings.pageLayout === "vitrine") {
+    return (
+      <div className={`${sticky ? "sticky" : "relative"} top-0 inset-x-0 z-50 group`}>
+        <ThemaAnnouncements theme={theme} />
+        <VitrineHeader
+          theme={theme}
+          header={header}
+          scheme={scheme}
+          storeName={storeName}
+          sideMenu={<SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />}
+        />
+      </div>
+    )
+  }
 
   const logo = (
     <LocalizedClientLink

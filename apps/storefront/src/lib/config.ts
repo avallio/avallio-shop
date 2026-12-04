@@ -1,17 +1,17 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
-// Defaults to standard port for Medusa server
-let MEDUSA_BACKEND_URL = "http://127.0.0.1:9000"
+// Defaults to standard port for Avallio server
+let AVALLIO_BACKEND_URL = "http://127.0.0.1:9000"
 
-if (process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL) {
-  MEDUSA_BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
+if (process.env.NEXT_PUBLIC_AVALLIO_BACKEND_URL) {
+  AVALLIO_BACKEND_URL = process.env.NEXT_PUBLIC_AVALLIO_BACKEND_URL
 }
 
 export const sdk = new Medusa({
-  baseUrl: MEDUSA_BACKEND_URL,
+  baseUrl: AVALLIO_BACKEND_URL,
   debug: process.env.NODE_ENV === "development",
-  publishableKey: process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY,
+  publishableKey: process.env.NEXT_PUBLIC_AVALLIO_PUBLISHABLE_KEY,
 })
 
 const originalFetch = sdk.client.fetch.bind(sdk.client)

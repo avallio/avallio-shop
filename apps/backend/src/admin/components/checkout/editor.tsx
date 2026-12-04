@@ -8,6 +8,7 @@ import {
   CHECKOUT_DEFAULTS,
   CSS_MAX,
   LOGO_MAX_BYTES,
+  BANNER_MAX_BYTES,
   CHECKOUT_FONTS,
   TEXT_MAX,
   getCheckoutSettings,
@@ -221,14 +222,25 @@ const OrderBumpTriggerPicker = ({
 }
 
 /** Posição do logo com miniaturas: o quadro mostra onde a logo aparece no cabeçalho. */
-const LogoPositionGroup = ({ value, onChange }: { value: "left" | "center"; onChange: (v: "left" | "center") => void }) => (
+const LogoPositionGroup = ({
+  value,
+  onChange,
+  logoDataUrl,
+  storeName,
+}: {
+  value: "left" | "center" | "right"
+  onChange: (v: "left" | "center" | "right") => void
+  logoDataUrl: string | null
+  storeName: string
+}) => (
   <div role="radiogroup" aria-label="Posição do logo" className="flex flex-col gap-y-2">
     <span className="txt-compact-small-plus">Posição do logo</span>
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-3 gap-2">
       {(
         [
           ["left", "Esquerda", "justify-start"],
           ["center", "Centro", "justify-center"],
+          ["right", "Direita", "justify-end"],
         ] as const
       ).map(([v, label, align]) => (
         <button
@@ -243,7 +255,11 @@ const LogoPositionGroup = ({ value, onChange }: { value: "left" | "center"; onCh
           )}
         >
           <span className={clx("flex h-12 w-full items-center rounded-md border border-ui-border-base bg-white px-3", align)}>
-            <span className="block h-4 w-16 rounded-sm bg-[#111111]" />
+            {logoDataUrl ? (
+              <img src={logoDataUrl} alt="" className="h-4 w-auto max-w-[64px] object-contain" />
+            ) : (
+              <span className="truncate text-[10px] font-medium text-[#111111]">{storeName || "Nome da loja"}</span>
+            )}
           </span>
           {label}
         </button>
@@ -261,6 +277,8 @@ const ShapeGroup = ({
   onRadius,
   error,
   kind,
+  buttonBg,
+  buttonText,
 }: {
   label: string
   value: "rect" | "rounded" | "pill" | "custom"
@@ -269,6 +287,8 @@ const ShapeGroup = ({
   onRadius: (v: number) => void
   error?: string
   kind: "field" | "button"
+  buttonBg?: string
+  buttonText?: string
 }) => {
   const options: { value: "rect" | "rounded" | "pill" | "custom"; label: string; css: string }[] = [
     { value: "rect", label: "Quadrado", css: "0px" },
@@ -292,11 +312,21 @@ const ShapeGroup = ({
               value === o.value ? "shadow-borders-interactive-with-active bg-ui-bg-base font-medium" : "shadow-borders-base bg-ui-bg-component hover:bg-ui-bg-component-hover"
             )}
           >
-            <span
-              aria-hidden
-              className={clx("block bg-white", kind === "button" ? "h-7 w-20 bg-[#111111]" : "h-7 w-20 border-2 border-[#111111]")}
-              style={{ borderRadius: o.css }}
-            />
+            {kind === "button" ? (
+              <span
+                aria-hidden
+                className="flex h-7 w-20 items-center justify-center text-[9px] font-semibold"
+                style={{ background: buttonBg, color: buttonText, borderRadius: o.css }}
+              >
+                Continuar
+              </span>
+            ) : (
+              <span
+                aria-hidden
+                className="block h-7 w-20 border-2 border-[#111111] bg-white"
+                style={{ borderRadius: o.css }}
+              />
+            )}
             {o.label}
           </button>
         ))}
@@ -445,7 +475,7 @@ export const CheckoutEditor = ({ area }: { area: CheckoutArea }) => {
 
       <Show when={area === "formulario"}><Section title="Padrões visuais">
         <ShapeGroup label="Formato dos campos" value={draft.fieldShape} radius={draft.fieldRadius} onChange={(v) => set("fieldShape", v)} onRadius={(v) => set("fieldRadius", v)} error={errors.fieldRadius} kind="field" />
-        <ShapeGroup label="Formato dos botões" value={draft.buttonShape} radius={draft.buttonRadius} onChange={(v) => set("buttonShape", v)} onRadius={(v) => set("buttonRadius", v)} error={errors.buttonRadius} kind="button" />
+        <ShapeGroup label="Formato dos botões" value={draft.buttonShape} radius={draft.buttonRadius} onChange={(v) => set("buttonShape", v)} onRadius={(v) => set("buttonRadius", v)} error={errors.buttonRadius} kind="button" buttonBg={draft.buttonBg} buttonText={draft.buttonText} />
         {text("payButtonLabel", "Texto do botão de compra", 60)}
         {check("showPriceOnButton", "Mostrar o preço no botão de compra", "Ex.: Pagar R$ 350,00")}
       </Section></Show>
@@ -662,7 +692,20 @@ export const CheckoutEditor = ({ area }: { area: CheckoutArea }) => {
           hint="Use uma imagem .png ou .jpg de até 500 KB. Sem logo, aparece o nome da loja."
         />
         {errors.logoDataUrl && <HelpText>{errors.logoDataUrl}</HelpText>}
-        <LogoPositionGroup value={draft.logoPosition} onChange={(v) => set("logoPosition", v)} />
+        <ImageUpload
+          label="Banner personalizado"
+          value={draft.headerBannerDataUrl}
+          onChange={(v) => set("headerBannerDataUrl", v)}
+          maxBytes={BANNER_MAX_BYTES}
+          hint="Aparece inteiro, sem cortes. Tamanho ideal: 1600 × 400 px (proporção 4:1). .png ou .jpg de até 1 MB."
+        />
+        {errors.headerBannerDataUrl && <HelpText>{errors.headerBannerDataUrl}</HelpText>}
+        <LogoPositionGroup
+          value={draft.logoPosition}
+          onChange={(v) => set("logoPosition", v)}
+          logoDataUrl={draft.logoDataUrl}
+          storeName={draft.storeName}
+        />
         {check("showCartIcon", "Mostrar ícone do carrinho", "Leva o cliente de volta ao carrinho.")}
         {check("hideHeader", "Ocultar cabeçalho", "Esconde o logo e o nome da loja no topo do checkout.")}
       </Section></Show>

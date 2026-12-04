@@ -89,8 +89,9 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
   // ---- prévia ao vivo: a loja de verdade desenha o rascunho (só a página inicial, que é o que a vitrine desenha) ----
   const previewToken = useRef(newPreviewToken())
   const [previewVersion, setPreviewVersion] = useState(0)
+  // Falha só troca a prévia por uma desenhada pelo painel até a próxima alteração, que tenta de novo.
   const [previewError, setPreviewError] = useState(false)
-  const live = Boolean(STOREFRONT_URL) && templateKey === "index" && !previewError
+  const live = Boolean(STOREFRONT_URL) && templateKey === "index"
   useEffect(() => {
     if (!live || !validation.ok) {
       return
@@ -98,11 +99,18 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
     const timer = setTimeout(() => {
       themaApi
         .savePreview(previewToken.current, validation.content)
-        .then(() => setPreviewVersion((v) => v + 1))
-        .catch(() => setPreviewError(true)) // sem rascunho na loja, vale a prévia desenhada pelo painel
+        .then(() => {
+          setPreviewError(false)
+          setPreviewVersion((v) => v + 1)
+        })
+        .catch(() => setPreviewError(true))
     }, 400)
     return () => clearTimeout(timer)
   }, [live, validation])
+  const liveReady = live && previewVersion > 0 && !previewError
+  const [showErrors, setShowErrors] = useState(false)
+  const errors = validation.ok ? [] : validation.errors
+  const undoKey = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "Cmd+Z" : "Ctrl+Z"
 
   // Seleção que ainda existe (desfazer pode ter removido o item).
   const sel = useMemo(() => {
@@ -202,7 +210,7 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
         setSelection(null)
       }
     }
-    toast.success(`${noun}. Use Ctrl+Z para desfazer.`)
+    toast.success(`${noun}. Use ${undoKey} para desfazer.`)
   }
 
   const duplicate = (ref: Ref) => {
@@ -235,14 +243,15 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
   // ---- salvar, publicar, sair ----
   const canSave = dirty && validation.ok && !saving
 
-  const doSave = async (force = false): Promise<boolean> => {
+  const doSave = async (force = false, silent = false): Promise<boolean> => {
     setSaving(true)
     const sent = h.present
     try {
       const r = await themaApi.saveContent(themeId, baseVersion, sent, force)
       dispatch({ type: "saved", content: r.content, sent })
       setBaseVersion(r.version)
-      toast.success("Alterações salvas.")
+      clearDraft()
+      if (!silent) toast.success("Alterações salvas.")
       return true
     } catch (e) {
       if (e instanceof ThemaError && e.code === "thema_conflict") {
@@ -261,6 +270,17 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
       void doSave()
     }
   }
+
+  // ---- salvamento automático: 1,5 s depois da última alteração, sem interromper a edição ----
+  useEffect(() => {
+    if (!dirty || !validation.ok || saving) {
+      return
+    }
+    const timer = setTimeout(() => {
+      void doSave(false, true)
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [h.present, dirty, validation.ok, saving])
 
   const confirmPublish = async () => {
     setPublishing(true)
@@ -284,6 +304,51 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
     } else {
       navigate(to)
     }
+  }
+
+  // ---- rascunho local: alterações não salvas ficam guardadas neste navegador ----
+  const draftKey = `avallio-thema-rascunho:${themeId}`
+  const [draftFound, setDraftFound] = useState<{ content: ThemeContent; baseVersion: number } | null>(null)
+
+  function clearDraft() {
+    try {
+      localStorage.removeItem(draftKey)
+    } catch {
+      // Sem armazenamento local (navegação privada, por exemplo): nada a apagar.
+    }
+  }
+
+  // Ao abrir o editor, oferece o rascunho se ele for diferente do que está gravado.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(draftKey)
+      if (!raw) return
+      const draft = JSON.parse(raw) as { content: ThemeContent; baseVersion: number }
+      if (JSON.stringify(draft.content) === JSON.stringify(initialContent)) {
+        localStorage.removeItem(draftKey)
+      } else {
+        setDraftFound(draft)
+      }
+    } catch {
+      // Rascunho corrompido ou sem armazenamento: o editor abre do jeito normal.
+    }
+  }, [])
+
+  // Guarda cada alteração não salva; quando o tema é salvo, o rascunho some (ver doSave).
+  useEffect(() => {
+    if (!dirty) return
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ content, baseVersion }))
+    } catch {
+      // Sem armazenamento local, a proteção fica só no aviso de saída.
+    }
+  }, [content, dirty, baseVersion, draftKey])
+
+  const restoreDraft = () => {
+    if (!draftFound) return
+    apply(() => draftFound.content)
+    setBaseVersion(draftFound.baseVersion)
+    setDraftFound(null)
   }
 
   // ---- navegação pela árvore (Shift + setas) ----
@@ -468,10 +533,12 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
         canUndo={h.past.length > 0}
         canRedo={h.future.length > 0}
         dirty={dirty}
-        invalid={!validation.ok}
+        errors={errors}
+        showErrors={showErrors}
+        onShowErrors={setShowErrors}
         saving={saving}
         publishing={publishing}
-        onLeave={() => leaveTo("/thema/temas")}
+        onLeave={() => leaveTo("/temas")}
         onPanel={setPanel}
         onTemplate={(key, res) => {
           setTemplateKey(key)
@@ -486,7 +553,8 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
         onPublish={() => setDialog({ t: "publish" })}
         onShortcuts={() => setDialog({ t: "shortcuts" })}
         onCopy={() => setDialog({ t: "copy" })}
-        onOpenCode={() => leaveTo(`/thema/temas/${themeId}/codigo`)}
+        onOpenCode={() => leaveTo(`/temas/${themeId}/codigo`)}
+        onOpenMenus={() => leaveTo(`/temas/${themeId}/menus`)}
         onExport={(format) => {
           // Exporta o que está na tela, salvo ou não. O servidor confere tudo de novo na importação.
           if (format === "zip") {
@@ -502,7 +570,7 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
         {panel ? (
           <aside
             aria-label={panel === "sections" ? "Estrutura da página" : "Configurações do tema"}
-            className="bg-ui-bg-base shadow-elevation-card-rest flex w-[300px] shrink-0 flex-col overflow-hidden rounded-lg"
+            className="bg-ui-bg-base shadow-elevation-flyout absolute inset-y-2 left-2 z-30 flex w-[300px] max-w-[85%] flex-col overflow-hidden rounded-lg xl:shadow-elevation-card-rest xl:static xl:z-auto xl:max-w-none xl:shrink-0"
           >
             {panel === "sections" ? (
               <>
@@ -521,11 +589,16 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
                     onRemove={remove}
                     onMoveSection={(id, g, i) => apply((c) => moveSection(c, tpl, id, g, i))}
                     onMoveBlock={(id, to, i) => apply((c) => moveBlock(c, tpl, id, to, i))}
+                    onNudge={move}
                   />
                 </div>
               </>
             ) : (
-              <ThemeSettingsPanel content={content} onChange={changeTheme} onEditSchemes={() => setDialog({ t: "schemes" })} />
+              <ThemeSettingsPanel
+                content={content}
+                onChange={changeTheme}
+                onEditSchemes={() => setDialog({ t: "schemes" })}
+              />
             )}
           </aside>
         ) : null}
@@ -534,7 +607,7 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
           aria-label="Pré-visualização"
           className="bg-ui-bg-base shadow-elevation-card-rest min-w-0 flex-1 overflow-hidden rounded-lg"
         >
-          {live && previewVersion > 0 ? (
+          {liveReady ? (
             <LivePreviewFrame
               token={previewToken.current}
               templateKey={templateKey}
@@ -546,11 +619,8 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
               onKeyDown={(e) => keyRef.current(e)}
               scrollToSectionId={scrollTo}
             />
-          ) : live ? (
-            <div role="status" aria-busy="true" className="text-ui-fg-subtle flex h-full items-center justify-center">
-              <span className="txt-small">Carregando a loja…</span>
-            </div>
           ) : (
+            // Enquanto a loja ao vivo não carrega, a prévia desenhada aqui aparece na hora.
             <PreviewFrame ctx={previewCtx} mobile={mobile} onKeyDown={(e) => keyRef.current(e)} scrollToSectionId={scrollTo} />
           )}
         </main>
@@ -607,19 +677,51 @@ export const EditorShell = ({ themeId, themeName, initialRole, initialContent, i
       />
       <ShortcutsDialog open={dialog?.t === "shortcuts"} onOpenChange={(o) => !o && setDialog(null)} />
 
-      <ConfirmPrompt
+      <ThreeWayPrompt
         open={dialog?.t === "leave"}
         onOpenChange={(o) => !o && setDialog(null)}
-        variant="danger"
-        title="Sair sem salvar?"
-        description="Você tem alterações que ainda não foram salvas. Se sair agora, elas serão perdidas."
-        confirmLabel="Sair sem salvar"
-        onConfirm={() => {
-          const to = dialog?.t === "leave" ? dialog.to : "/thema/temas"
-          setDialog(null)
-          dispatch({ type: "saved", content }) // zera o aviso para a saída não ser bloqueada de novo
-          navigate(to)
-        }}
+        title="Salvar antes de sair?"
+        description="Você tem alterações que ainda não foram salvas. Se sair sem salvar, elas ficam guardadas neste navegador e você pode salvar depois."
+        actions={[
+          { label: "Cancelar", onClick: () => setDialog(null) },
+          {
+            label: "Sair sem salvar",
+            onClick: () => {
+              const to = dialog?.t === "leave" ? dialog.to : "/temas"
+              setDialog(null)
+              navigate(to)
+            },
+          },
+          {
+            label: "Salvar e sair",
+            variant: "primary",
+            loading: saving,
+            onClick: async () => {
+              const to = dialog?.t === "leave" ? dialog.to : "/temas"
+              if (await doSave()) {
+                setDialog(null)
+                navigate(to)
+              }
+            },
+          },
+        ]}
+      />
+      <ThreeWayPrompt
+        open={draftFound !== null}
+        onOpenChange={(o) => !o && setDraftFound(null)}
+        title="Alterações não salvas encontradas"
+        description="Você deixou alterações neste tema sem salvar. Quer restaurá-las para continuar de onde parou?"
+        actions={[
+          {
+            label: "Descartar",
+            variant: "danger",
+            onClick: () => {
+              clearDraft()
+              setDraftFound(null)
+            },
+          },
+          { label: "Restaurar", variant: "primary", onClick: restoreDraft },
+        ]}
       />
       <ConfirmPrompt
         open={dialog?.t === "publish"}

@@ -36,6 +36,13 @@ export const PostThemaSettingsSchema = z
     message: "Informe homeFromTheme, visibility ou private.",
   })
 
+// Renomeia um tema. O nome é só um rótulo: não mexe no conteúdo nem na versão.
+export const PostThemaRenameSchema = z.strictObject({
+  name: z.string().trim().min(1).max(60),
+})
+
+export type PostThemaRenameBody = z.infer<typeof PostThemaRenameSchema>
+
 // Rascunho de pré-visualização: o conteúdo que está na tela do editor, com um token gerado pelo painel.
 export const PostThemaPreviewSchema = z.strictObject({
   token: z.string().regex(/^[A-Za-z0-9-]{16,64}$/),
@@ -46,3 +53,22 @@ export type PostThemaPreviewBody = z.infer<typeof PostThemaPreviewSchema>
 export type PostThemaThemeBody = z.infer<typeof PostThemaThemeSchema>
 export type PostThemaContentBody = z.infer<typeof PostThemaContentSchema>
 export type PostThemaSettingsBody = z.infer<typeof PostThemaSettingsSchema>
+
+export const PostThemaPageSchema = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+  // Endereço da página na vitrine, por exemplo "sobre-nos". Só letras minúsculas, números e hífens.
+  handle: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  visibility: z.enum(["visible", "hidden"]).default("visible"),
+  content: z.string().max(50000).default(""),
+  meta_title: z.string().max(70).default(""),
+  meta_description: z.string().max(160).default(""),
+  publish_at: z.string().datetime({ offset: true }).nullable().default(null),
+  template: z.enum(["default"]).default("default"),
+})
+
+export type PostThemaPageBody = z.infer<typeof PostThemaPageSchema>

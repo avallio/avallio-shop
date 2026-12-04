@@ -345,18 +345,89 @@ export const NumberStepper = ({
   )
 }
 
+/** Meta de peso do arquivo já codificado (~225 KB). Acima disso, a imagem é reduzida até caber. */
+const COMPRESSED_MAX_CHARS = 300_000
+const COMPRESS_SIDES = [1600, 1200, 800, 600, 480, 360, 240]
+const COMPRESS_QUALITIES = [0.9, 0.8, 0.7, 0.6, 0.5]
+
+/**
+ * Reduz a imagem automaticamente: tenta lados menores e qualidade JPEG menor até caber na meta.
+ * Mantém PNG (com transparência) quando ele já couber; senão usa JPEG com fundo branco.
+ */
+const compressImage = (file: File, maxSide: number): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      URL.revokeObjectURL(url)
+      const sides = COMPRESS_SIDES.filter((s) => s <= maxSide)
+      if (sides.length === 0) sides.push(maxSide)
+
+      let last = ""
+      for (const side of sides) {
+        const scale = Math.min(1, side / Math.max(img.width, img.height))
+        const width = Math.max(1, Math.round(img.width * scale))
+        const height = Math.max(1, Math.round(img.height * scale))
+
+        const canvas = document.createElement("canvas")
+        canvas.width = width
+        canvas.height = height
+        const ctx = canvas.getContext("2d")
+        if (!ctx) {
+          reject(new Error("canvas indisponível"))
+          return
+        }
+        ctx.drawImage(img, 0, 0, width, height)
+        const png = canvas.toDataURL("image/png")
+        if (png.length <= COMPRESSED_MAX_CHARS) {
+          resolve(png)
+          return
+        }
+
+        const flat = document.createElement("canvas")
+        flat.width = width
+        flat.height = height
+        const flatCtx = flat.getContext("2d")
+        if (!flatCtx) {
+          reject(new Error("canvas indisponível"))
+          return
+        }
+        flatCtx.fillStyle = "#FFFFFF"
+        flatCtx.fillRect(0, 0, width, height)
+        flatCtx.drawImage(canvas, 0, 0)
+        for (const quality of COMPRESS_QUALITIES) {
+          last = flat.toDataURL("image/jpeg", quality)
+          if (last.length <= COMPRESSED_MAX_CHARS) {
+            resolve(last)
+            return
+          }
+        }
+      }
+      // Nenhuma combinação coube na meta: fica com a menor versão gerada.
+      resolve(last)
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error("imagem inválida"))
+    }
+    img.src = url
+  })
+
 export const ImageUpload = ({
   label,
   value,
   onChange,
   maxBytes,
   hint,
+  compressTo,
 }: {
   label: string
   value: string | null
   onChange: (dataUrl: string | null) => void
   maxBytes: number
   hint: ReactNode
+  /** Lado máximo em px: a imagem é reduzida no navegador em vez de recusada por tamanho. */
+  compressTo?: number
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string>()
@@ -369,6 +440,12 @@ export const ImageUpload = ({
     setError(undefined)
     if (!["image/png", "image/jpeg"].includes(file.type)) {
       setError("Envie um arquivo .jpg ou .png.")
+      return
+    }
+    if (compressTo) {
+      compressImage(file, compressTo)
+        .then(onChange)
+        .catch(() => setError("Não foi possível processar a imagem."))
       return
     }
     if (file.size > maxBytes) {
@@ -584,11 +661,13 @@ export const OptionGroup = <T extends string>({
                 : "shadow-borders-base bg-ui-bg-component hover:bg-ui-bg-component-hover"
             )}
           >
-            <span
-              aria-hidden
-              className="bg-ui-fg-base h-6 w-20"
-              style={{ borderRadius: o.preview }}
-            />
+            {o.preview !== undefined && (
+              <span
+                aria-hidden
+                className="bg-ui-fg-base h-6 w-20"
+                style={{ borderRadius: o.preview }}
+              />
+            )}
             {o.label}
           </button>
         ))}

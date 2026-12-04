@@ -5,6 +5,7 @@ import { Metadata } from "next"
 
 import { getStorePolicies } from "@lib/data/store-policies"
 import { PoliciesUnavailable, PolicyPage } from "@modules/policies/templates"
+import ThemaTemplateFrame from "@modules/thema/components/template-frame"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -29,21 +30,23 @@ export default async function ReturnsPage(props: {
   const { current } = await getStorePolicies(countryCode)
 
   return (
-    <PolicyPage title={t("Return policy")}>
-      {current ? (
-        <>
-          <p>
-            {t("You can return items within")}{" "}{current.returnWindowDays}{" "}{t("days of delivery. Items are returned by mail.")}
-          </p>
-          <p>
-            {current.freeReturns
-              ? t("Return shipping is free.")
-              : t("Return shipping costs are paid by the customer.")}
-          </p>
-        </>
-      ) : (
-        <PoliciesUnavailable />
-      )}
-    </PolicyPage>
+    <ThemaTemplateFrame templateKey="page" countryCode={countryCode}>
+      <PolicyPage title={t("Return policy")}>
+        {current ? (
+          <>
+            <p>
+              {t("You can return items within")}{" "}{current.returnWindowDays}{" "}{t("days of delivery. Items are returned by mail.")}
+            </p>
+            <p>
+              {current.freeReturns
+                ? t("Return shipping is free.")
+                : t("Return shipping costs are paid by the customer.")}
+            </p>
+          </>
+        ) : (
+          <PoliciesUnavailable />
+        )}
+      </PolicyPage>
+    </ThemaTemplateFrame>
   )
 }

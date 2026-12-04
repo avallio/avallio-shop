@@ -1,10 +1,9 @@
 import { PACKAGE_FORMAT, PACKAGE_VERSION, buildPackage, readPackage } from "../package"
-import { buildSeedContent } from "../seed"
+import { buildAvallioContent } from "../seed"
 import { validateContent } from "../validate"
-
 describe("pacote de tema", () => {
   it("baixar e importar de novo devolve o mesmo conteúdo", () => {
-    const seed = buildSeedContent()
+    const seed = buildAvallioContent()
     const pkg = readPackage(JSON.parse(JSON.stringify(buildPackage("Meu tema", "v2", seed))))
     expect(pkg.ok).toBe(true)
     if (!pkg.ok) return
@@ -17,7 +16,7 @@ describe("pacote de tema", () => {
   })
 
   it("aceita tema gravado antes dos campos novos e completa com o padrão", () => {
-    const seed = JSON.parse(JSON.stringify(buildSeedContent()))
+    const seed = JSON.parse(JSON.stringify(buildAvallioContent()))
     delete seed.settings.discountBadge
     delete seed.settings.installments
     for (const s of seed.header) delete s.settings.logoPosition
@@ -40,7 +39,7 @@ describe("pacote de tema", () => {
   })
 
   it("aceita tema antigo com configurações retiradas e descarta essas chaves", () => {
-    const seed = JSON.parse(JSON.stringify(buildSeedContent()))
+    const seed = JSON.parse(JSON.stringify(buildAvallioContent()))
     seed.settings.logoWidth = 180
     seed.settings.animations = true
     seed.settings.cartType = "drawer"

@@ -1,6 +1,7 @@
 import { getT } from "@lib/i18n/server"
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
+import { getStoreName } from "@lib/data/checkout-settings";
 import { getActiveTheme } from "@lib/data/thema";
 import ThemaFooter from "@modules/thema/components/footer";
 import type { ThemaContent } from "@modules/thema/types";
@@ -12,7 +13,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 export default async function Footer({ theme: override }: { theme?: ThemaContent } = {}) {
   const theme = override ?? (await getActiveTheme())
   if (theme) {
-    return <ThemaFooter theme={theme} />
+    return <ThemaFooter theme={theme} storeName={await getStoreName()} />
   }
 
   const t = getT()

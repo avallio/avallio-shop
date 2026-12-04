@@ -8,9 +8,10 @@ import {
   MedusaService,
 } from "@medusajs/framework/utils"
 import { readPackage } from "../../lib/thema/package"
-import { buildAvallioContent, buildSeedContent, cloneContent } from "../../lib/thema/seed"
+import { buildAvallioContent, cloneContent } from "../../lib/thema/seed"
 import type { ThemeContent } from "../../lib/thema/types"
 import { validateContent } from "../../lib/thema/validate"
+import ThemaPage from "./models/thema-page"
 import ThemaSetting from "./models/thema-setting"
 import ThemaTheme from "./models/thema-theme"
 
@@ -26,12 +27,10 @@ const MESSAGE_MAX = 500
 const TIME_ZONE = "America/Sao_Paulo"
 
 /** Catálogo próprio de exemplo. Não copia nenhum tema de terceiros. */
-// "Medusa" é a vitrine original da loja; "Avallio" é a página inicial completa, com todas as seções editáveis.
 export const CATALOG = [
   { id: "avallio", name: "Avallio", author: "Avallio" },
-  { id: "medusa", name: "Medusa", author: "Medusa" },
 ]
-const CATALOG_CONTENT: Record<string, () => ThemeContent> = { avallio: buildAvallioContent, medusa: buildSeedContent }
+const CATALOG_CONTENT: Record<string, () => ThemeContent> = { avallio: buildAvallioContent }
 
 export type ThemeMeta = {
   id: string
@@ -112,6 +111,7 @@ function hashPassword(password: string): string {
 class ThemaModuleService extends MedusaService({
   ThemaTheme,
   ThemaSetting,
+  ThemaPage,
 }) {
   // ---- temas ----
 
@@ -293,6 +293,19 @@ class ThemaModuleService extends MedusaService({
     }
     await this.softDeleteThemaThemes([id], {}, sharedContext)
     return toMeta(row)
+  }
+
+  /** Troca só o nome do tema. Não muda o conteúdo, a versão nem a data de gravação. */
+  @InjectManager()
+  async renameTheme(input: { id: string; name: string }, @MedusaContext() sharedContext: Context = {}) {
+    return await this.renameTheme_(input, sharedContext)
+  }
+
+  @InjectTransactionManager()
+  protected async renameTheme_(input: { id: string; name: string }, @MedusaContext() sharedContext: Context = {}) {
+    const row = await this.findTheme(input.id, sharedContext)
+    await this.updateThemaThemes([{ id: row.id, name: input.name }], sharedContext)
+    return { theme: toMeta(await this.findTheme(input.id, sharedContext)), previousName: row.name }
   }
 
   /**

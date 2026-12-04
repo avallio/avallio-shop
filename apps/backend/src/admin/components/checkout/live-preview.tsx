@@ -33,6 +33,8 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
   const readyRef = useRef(false)
   const stageRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.5)
+  // Altura do conteúdo informada pela vitrine: o quadro encolhe e cresce junto com a página.
+  const [contentHeight, setContentHeight] = useState<number | null>(null)
   const [src] = useState(() => previewUrl())
 
   const sendDraft = useCallback(
@@ -56,6 +58,9 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
         setLoading(false)
         sendDraft(settingsRef.current)
       }
+      if (event.data?.type === "checkout1-height" && typeof event.data.height === "number") {
+        setContentHeight(Math.max(240, event.data.height))
+      }
     }
     window.addEventListener("message", onMessage)
     return () => window.removeEventListener("message", onMessage)
@@ -70,6 +75,7 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
   useEffect(() => {
     readyRef.current = false
     setLoading(true)
+    setContentHeight(null)
   }, [device])
 
   // O computador é desenhado em 1280 px e reduzido para caber na coluna.
@@ -87,6 +93,8 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
     return <CheckoutPreview settings={settings} />
   }
 
+  const frameHeight = contentHeight ?? (device === "mobile" ? MOBILE_HEIGHT : DESKTOP_HEIGHT)
+
   const frame = (
     <iframe
       key={device}
@@ -96,8 +104,8 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
       className="block border-0 bg-white"
       style={
         device === "mobile"
-          ? { width: MOBILE_WIDTH, height: MOBILE_HEIGHT }
-          : { width: DESKTOP_WIDTH, height: DESKTOP_HEIGHT, transform: `scale(${scale})`, transformOrigin: "top left" }
+          ? { width: MOBILE_WIDTH, height: frameHeight }
+          : { width: DESKTOP_WIDTH, height: frameHeight, transform: `scale(${scale})`, transformOrigin: "top left" }
       }
     />
   )
@@ -161,9 +169,9 @@ export const CheckoutLivePreview = ({ settings, focus }: { settings: CheckoutSet
         ) : (
           <div
             className="w-full overflow-hidden rounded-xl bg-white shadow-[0_20px_40px_-25px_rgba(0,0,0,0.4)]"
-            style={{ maxWidth: DESKTOP_WIDTH * scale, height: DESKTOP_HEIGHT * scale }}
+            style={{ maxWidth: DESKTOP_WIDTH * scale, height: frameHeight * scale }}
           >
-            <div style={{ height: DESKTOP_HEIGHT * scale, overflow: "hidden" }}>{frame}</div>
+            <div style={{ height: frameHeight * scale, overflow: "hidden" }}>{frame}</div>
           </div>
         )}
         {loading && (

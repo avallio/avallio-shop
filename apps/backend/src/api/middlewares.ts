@@ -4,10 +4,13 @@ import {
   validateAndTransformBody,
 } from '@medusajs/framework/http'
 import { PostCheckoutSettingsSchema } from './admin/checkout/settings/validators'
+import { PostProductImportSchema } from './admin/produtos-importacao/validators'
 import { PostCustomDomainSchema } from './admin/custom-domains/validators'
 import {
   PostThemaContentSchema,
+  PostThemaPageSchema,
   PostThemaPreviewSchema,
+  PostThemaRenameSchema,
   PostThemaSettingsSchema,
   PostThemaThemeSchema,
 } from './admin/thema/validators'
@@ -51,6 +54,16 @@ export default defineMiddlewares({
     },
     {
       methods: ['POST'],
+      matcher: '/admin/thema/themes/:id/rename',
+      middlewares: [validateAndTransformBody(PostThemaRenameSchema)],
+    },
+    {
+      methods: ['POST'],
+      matcher: '/admin/thema/pages',
+      middlewares: [validateAndTransformBody(PostThemaPageSchema)],
+    },
+    {
+      methods: ['POST'],
       matcher: '/admin/thema/settings',
       middlewares: [validateAndTransformBody(PostThemaSettingsSchema)],
     },
@@ -60,6 +73,13 @@ export default defineMiddlewares({
       matcher: '/admin/thema/preview',
       bodyParser: { sizeLimit: '5mb' },
       middlewares: [validateAndTransformBody(PostThemaPreviewSchema)],
+    },
+    // Planilha de produtos: 500 linhas com textos longos passam do limite padrão de 100 KB.
+    {
+      methods: ['POST'],
+      matcher: '/admin/produtos-importacao',
+      bodyParser: { sizeLimit: '5mb' },
+      middlewares: [validateAndTransformBody(PostProductImportSchema)],
     },
     {
       methods: ['POST'],

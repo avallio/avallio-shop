@@ -10,11 +10,11 @@ import {
   Trash,
   XMark,
 } from "@medusajs/icons"
-import { DropdownMenu, IconButton, Text } from "@medusajs/ui"
+import { DropdownMenu, IconButton, Input, Text } from "@medusajs/ui"
 import { useState } from "react"
 import { locate, locateBlock, nodeTitle } from "../../../../lib/thema/ops"
-import { SETTINGS_GROUPS, blockDef, sectionDef } from "../../../../lib/thema/schema"
-import type { Ref, Selection, ThemeContent, Value } from "../../../../lib/thema/types"
+import { SETTINGS_GROUPS, blockDef, isValueField, sectionDef } from "../../../../lib/thema/schema"
+import type { Field, Ref, Selection, SettingsGroupDef, ThemeContent, Value } from "../../../../lib/thema/types"
 import { FieldList } from "./fields"
 
 interface PanelProps {
@@ -104,7 +104,7 @@ export const SettingsPanel = (p: PanelProps) => {
           fields={fields}
           values={node.settings}
           onChange={(id, value, coalesce) => p.onChange(ref, id, value, coalesce)}
-          ctx={{ schemes: p.content.colorSchemes, onEditSchemes: p.onEditSchemes }}
+          ctx={{ schemes: p.content.colorSchemes, onEditSchemes: p.onEditSchemes, menus: p.content.menus }}
         />
       </div>
 
@@ -124,7 +124,7 @@ export const SettingsPanel = (p: PanelProps) => {
   )
 }
 
-/** Painel esquerdo no modo "Configurações do tema": grupos recolhíveis com os campos globais. */
+/** Painel esquerdo no modo "Configurações gerais": grupos recolhíveis com os campos globais. */
 export const ThemeSettingsPanel = ({
   content,
   onChange,
@@ -134,15 +134,41 @@ export const ThemeSettingsPanel = ({
   onChange: (key: string, value: Value, coalesce: boolean) => void
   onEditSchemes: () => void
 }) => {
-  const [open, setOpen] = useState<Record<string, boolean>>({})
+  // Sem busca, o primeiro grupo começa aberto. Com busca, mostra só os campos cujo nome bate (ou todos, se o nome do grupo bater).
+  const [open, setOpen] = useState<Record<string, boolean>>({ logo: true })
+  const [query, setQuery] = useState("")
+  const term = query.trim().toLocaleLowerCase("pt-BR")
+  const hits = (text: string) => text.toLocaleLowerCase("pt-BR").includes(term)
+  const fieldsFor = (g: SettingsGroupDef): Field[] => {
+    if (!term) return g.fields
+    if (hits(g.label)) return g.fields.filter(isValueField)
+    return g.fields.filter((f) => isValueField(f) && hits(f.label))
+  }
+  const groups = SETTINGS_GROUPS.filter((g) => !g.visibleWhen || content.settings[g.visibleWhen.field] === g.visibleWhen.equals).filter(
+    (g) => fieldsFor(g).some(isValueField)
+  )
   return (
-    <section aria-label="Configurações do tema" className="flex h-full min-h-0 flex-col">
-      <h2 className="txt-compact-small-plus border-ui-border-base border-b px-3 py-2">Configurações do tema</h2>
+    <section aria-label="Configurações gerais" className="flex h-full min-h-0 flex-col">
+      <h2 className="txt-compact-small-plus border-ui-border-base border-b px-3 py-2">Configurações gerais</h2>
+      <div className="border-ui-border-base border-b px-3 py-2">
+        <Input
+          type="search"
+          size="small"
+          aria-label="Buscar nas configurações gerais"
+          placeholder="Buscar configuração"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
       <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
-        {SETTINGS_GROUPS.map((g) => {
-          const isOpen = open[g.id] === true
+        {groups.map((g) => {
+          const isOpen = term ? true : open[g.id] === true
           return (
-            <li key={g.id} className="border-ui-border-base border-b">
+            <li
+              key={g.id}
+              id={`grp-li-${g.id}`}
+              className="border-ui-border-base border-b"
+            >
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -156,16 +182,19 @@ export const ThemeSettingsPanel = ({
               {isOpen ? (
                 <div id={`grp-${g.id}`} className="px-3 pt-1 pb-4">
                   <FieldList
-                    fields={g.fields}
+                    fields={fieldsFor(g)}
                     values={content.settings}
                     onChange={(id, value, coalesce) => onChange(id, value, coalesce)}
-                    ctx={{ schemes: content.colorSchemes, onEditSchemes }}
+                    ctx={{ schemes: content.colorSchemes, onEditSchemes, menus: content.menus }}
                   />
                 </div>
               ) : null}
             </li>
           )
         })}
+        {groups.length === 0 ? (
+          <li className="txt-compact-small text-ui-fg-subtle px-3 py-4">Nenhuma configuração encontrada para “{query.trim()}”.</li>
+        ) : null}
       </ul>
     </section>
   )

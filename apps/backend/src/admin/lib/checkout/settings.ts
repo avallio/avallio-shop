@@ -41,7 +41,8 @@ export interface CheckoutSettings {
   // Cabeçalho
   storeName: string
   logoDataUrl: string | null
-  logoPosition: "left" | "center"
+  headerBannerDataUrl: string | null
+  logoPosition: "left" | "center" | "right"
   // Rodapé
   footerBg: string
   footerText: string
@@ -135,6 +136,7 @@ export const CHECKOUT_DEFAULTS: CheckoutSettings = {
   timerTextColor: "#111111",
   storeName: "",
   logoDataUrl: null,
+  headerBannerDataUrl: null,
   logoPosition: "left",
   footerBg: "#F5F5F5",
   footerText: "#666666",
@@ -216,6 +218,7 @@ export const COLOR_KEYS = [
 export const CHECKOUT_FONTS = ["Inter", "Rubik", "Roboto", "Open Sans", "Poppins", "Montserrat", "Lato"] as const
 export const TEXT_MAX = 120
 export const LOGO_MAX_BYTES = 500 * 1024
+export const BANNER_MAX_BYTES = 1024 * 1024
 const LOGO_PATTERN = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/
 export const CSS_MAX = 20000
 
@@ -249,6 +252,8 @@ export function validateCheckout(s: CheckoutSettings): Record<string, string> {
   if (!/^(\/|https:\/\/)/.test(s.termsUrl)) errors.termsUrl = "Use um caminho da loja (/termos) ou um link https://."
   if (s.logoDataUrl !== null && (!LOGO_PATTERN.test(s.logoDataUrl) || s.logoDataUrl.length > LOGO_MAX_BYTES * 1.4))
     errors.logoDataUrl = "Envie uma imagem .jpg ou .png de até 500 KB."
+  if (s.headerBannerDataUrl !== null && (!LOGO_PATTERN.test(s.headerBannerDataUrl) || s.headerBannerDataUrl.length > BANNER_MAX_BYTES * 1.4))
+    errors.headerBannerDataUrl = "Envie uma imagem .jpg ou .png de até 1 MB."
   if (s.bannerEnabled && !s.bannerText.trim()) errors.bannerText = "Escreva o texto do banner."
   if (s.bannerText.length > TEXT_MAX) errors.bannerText = `No máximo ${TEXT_MAX} caracteres.`
   if (s.timerEnabled && (!Number.isInteger(s.timerMinutes) || s.timerMinutes < 1 || s.timerMinutes > 120))
@@ -273,7 +278,9 @@ export function validateCheckout(s: CheckoutSettings): Record<string, string> {
     if (!Number.isInteger(s[k]) || s[k] < 0 || s[k] > 40) errors[k] = "Use de 0 a 40 px."
   }
   if (s.checkoutModel !== "page" && s.checkoutModel !== "steps") errors.checkoutModel = "Modelo inválido."
-  if (s.logoPosition !== "left" && s.logoPosition !== "center") errors.logoPosition = "Posição inválida."
+  if (s.logoPosition !== "left" && s.logoPosition !== "center" && s.logoPosition !== "right") {
+    errors.logoPosition = "Posição inválida."
+  }
   if (s.customCss.length > CSS_MAX) errors.customCss = `No máximo ${CSS_MAX} caracteres.`
   return errors
 }

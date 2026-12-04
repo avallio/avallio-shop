@@ -19,9 +19,13 @@ type ItemProps = {
   item: HttpTypes.StoreCartLineItem
   type?: "full" | "preview"
   currencyCode: string
+  // Quantidade máxima deste item pelo limite de itens por pedido (sem contar os outros itens do carrinho).
+  limit?: number
+  // Na prévia do painel o carrinho é de exemplo: nada é alterado.
+  preview?: boolean
 }
 
-const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
+const Item = ({ item, type = "full", currencyCode, limit, preview }: ItemProps) => {
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -43,12 +47,13 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
   }
 
   // TODO: Update this to grab the actual max inventory
-  // Keeps the current quantity selectable even when it is above 10.
-  const maxQuantity = Math.max(10, item.quantity)
+  // Keeps the current quantity selectable even when it is above 10 or above the order limit.
+  const cap = Math.max(10, item.quantity)
+  const maxQuantity = limit === undefined ? cap : Math.min(cap, Math.max(limit, item.quantity))
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
+      <Table.Cell className="!pl-0 pr-2 py-4 small:p-4 w-16 small:w-24">
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           className={clx("flex", {
@@ -64,7 +69,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </LocalizedClientLink>
       </Table.Cell>
 
-      <Table.Cell className="text-left">
+      <Table.Cell className="text-left px-2 small:px-4">
         <Text
           className="txt-medium-plus text-ui-fg-base"
           data-testid="product-title"
@@ -75,14 +80,14 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       </Table.Cell>
 
       {type === "full" && (
-        <Table.Cell>
-          <div className="flex gap-2 items-center w-28">
-            <DeleteButton id={item.id} data-testid="product-delete-button" />
+        <Table.Cell className="px-2 small:px-4">
+          <div className="flex gap-2 items-center small:w-28">
+            {!preview && <DeleteButton id={item.id} data-testid="product-delete-button" />}
             <CartItemSelect
               value={item.quantity}
               onChange={(value) => changeQuantity(parseInt(value.target.value))}
               className="w-14 h-10 p-4"
-              disabled={updating}
+              disabled={updating || preview}
               data-testid="product-select-button"
             >
               {/* TODO: Update this with the v2 way of managing inventory */}
@@ -108,7 +113,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </Table.Cell>
       )}
 
-      <Table.Cell className="!pr-0">
+      <Table.Cell className="!pr-0 pl-2 small:pl-4">
         <span
           className={clx("!pr-0", {
             "flex flex-col items-end h-full justify-center": type === "preview",

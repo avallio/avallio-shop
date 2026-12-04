@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 import { cache } from "react"
 import Image from "next/image"
-import { ArrowUturnLeft, ChatBubbleLeftRight, ShieldCheck, Star, StarSolid, TruckFast } from "@medusajs/icons"
+import { ArrowUturnLeft, ChatBubbleLeftRight, Gift, ReceiptPercent, ShieldCheck, Star, StarSolid, Tag, TruckFast } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
@@ -37,9 +37,25 @@ const GRADIENTS: Record<string, string> = {
   "ph:dark": "bg-gradient-to-br from-zinc-700 to-zinc-950",
 }
 
-const ICONS = { truck: TruckFast, shield: ShieldCheck, headset: ChatBubbleLeftRight, return: ArrowUturnLeft, star: Star } as const
+const ICONS = {
+  truck: TruckFast,
+  shield: ShieldCheck,
+  headset: ChatBubbleLeftRight,
+  return: ArrowUturnLeft,
+  star: Star,
+  percent: ReceiptPercent,
+  tag: Tag,
+  box: Gift,
+  chat: ChatBubbleLeftRight,
+} as const
 
 const HEIGHTS: Record<string, string> = { small: "min-h-[320px]", medium: "min-h-[520px]", large: "min-h-[75vh]" }
+/** Mesmas alturas, só a partir de telas pequenas: no celular a altura vem da imagem, sem cortar. */
+const HEIGHTS_SMALL: Record<string, string> = {
+  small: "small:min-h-[320px]",
+  medium: "small:min-h-[520px]",
+  large: "small:min-h-[75vh]",
+}
 
 /** Classes fixas para o Tailwind encontrar: colunas pelo número de itens, até 4. */
 const COLS: Record<number, string> = { 1: "", 2: "small:grid-cols-2", 3: "small:grid-cols-3", 4: "small:grid-cols-4" }
@@ -57,7 +73,7 @@ const productImages = cache(async (regionId: string): Promise<(string | null)[]>
 })
 
 /** Resolve o valor de um campo de imagem para um endereço real, ou null quando é um degradê. */
-async function resolveImage(src: string, regionId: string): Promise<string | null> {
+export async function resolveImage(src: string, regionId: string): Promise<string | null> {
   if (src.startsWith("product:")) {
     const images = await productImages(regionId)
     return images[(Number(src.slice(8)) || 1) - 1] ?? images[0] ?? null
@@ -67,10 +83,52 @@ async function resolveImage(src: string, regionId: string): Promise<string | nul
 
 async function Media({ src, regionId, className }: { src: string; regionId: string; className: string }) {
   const url = await resolveImage(src, regionId)
+  if (url?.startsWith("data:")) {
+    // Imagem enviada no editor do tema (data URL): vai direto, sem otimização do Next.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={url} alt="" className={`absolute inset-0 h-full w-full object-cover object-center ${className}`} />
+  }
   if (url) {
     return <Image src={url} alt="" fill sizes="(max-width: 1024px) 100vw, 50vw" className={`object-cover object-center ${className}`} />
   }
   return <div className={`absolute inset-0 ${GRADIENTS[src] ?? GRADIENTS["ph:blue"]} ${className}`} />
+}
+
+/**
+ * Imagem de um slide: a do celular aparece em telas pequenas; sem ela, vale a imagem normal.
+ * Com `flow`, a imagem do celular entra no fluxo da página: ocupa a largura toda e aparece inteira.
+ */
+function SlideMedia({ desktop, mobile, regionId, flow = false }: { desktop: string; mobile: string; regionId: string; flow?: boolean }) {
+  if (!mobile) {
+    return <Media src={desktop} regionId={regionId} className="" />
+  }
+  if (flow) {
+    return (
+      <>
+        <div className="absolute inset-0 hidden small:block">
+          <Media src={desktop} regionId={regionId} className="" />
+        </div>
+        <div className="relative w-full small:hidden">
+          {mobile.startsWith("data:") ? (
+            // eslint-disable-next-line @next/next/no-img-element -- imagem enviada no editor do tema (data URL), sem corte
+            <img src={mobile} alt="" className="block h-auto w-full" />
+          ) : (
+            <Media src={mobile} regionId={regionId} className="" />
+          )}
+        </div>
+      </>
+    )
+  }
+  return (
+    <>
+      <div className="absolute inset-0 hidden small:block">
+        <Media src={desktop} regionId={regionId} className="" />
+      </div>
+      <div className="absolute inset-0 small:hidden">
+        <Media src={mobile} regionId={regionId} className="" />
+      </div>
+    </>
+  )
 }
 
 const Title = ({ value, className = "" }: { value: string; className?: string }) =>
@@ -246,7 +304,7 @@ async function ProductGrid({ section, props }: { section: ThemaSection; props: P
       <ul className="grid grid-cols-2 gap-x-6 gap-y-10 small:grid-cols-4">
         {products.map((product) => (
           <li key={product.id}>
-            <ProductPreview product={product} region={props.region} hidePrice={s.price === false} isFeatured />
+            <ProductPreview product={product} region={props.region} hidePrice={s.price === false} />
           </li>
         ))}
       </ul>
@@ -280,7 +338,7 @@ async function CategoryList({ section, props }: { section: ThemaSection; props: 
         {categories.map((category, i) => (
           <li key={category.id}>
             <LocalizedClientLink href={`/categories/${category.handle}`} className="group block">
-              <Thumbnail thumbnail={thumbnails[i]} alt="" size="full" isFeatured />
+              <Thumbnail thumbnail={thumbnails[i]} alt="" size="full" />
               <p className="txt-compact-medium mt-4 group-hover:underline">{category.name}</p>
             </LocalizedClientLink>
           </li>
@@ -290,20 +348,58 @@ async function CategoryList({ section, props }: { section: ThemaSection; props: 
   )
 }
 
+/**
+ * Animação das imagens do fundo do hero, sem JavaScript: cada imagem aparece na sua fatia do ciclo
+ * (ciclo = número de imagens × tempo entre imagens) e some no fim da fatia.
+ */
+function heroSlideKeyframes(id: string, index: number, count: number) {
+  const start = (index / count) * 100
+  const end = ((index + 1) / count) * 100
+  const stops = [
+    start > 0 ? "0%{opacity:0}" : "",
+    `${start}%{opacity:1}`,
+    `${end - 4}%{opacity:1}`,
+    `${end}%{opacity:0}`,
+    "100%{opacity:0}",
+  ]
+  return `@keyframes hero-${id}-${index}{${stops.join("")}}`
+}
+
 function Hero({ section, props }: { section: ThemaSection; props: Props }) {
   const s = section.settings
   const scheme = findScheme(props.colorSchemes, s.scheme)
   const center = text(s.align, "center") === "center"
-  const withImage = s.useImage === true
+  const slides = visible(section.blocks)
+    .map((b) => ({ desktop: text(b.settings.image), mobile: text(b.settings.imageMobile) }))
+    .filter((slide) => slide.desktop !== "")
+  const withImage = s.useImage === true || slides.length > 0
+  // O sombreamento só entra quando há texto ou botão por cima da imagem.
+  const hasText = [s.eyebrow, s.heading, s.body, s.primaryLabel, s.secondaryLabel].some((v) => text(v) !== "")
+  const cycle = slides.length * num(s.interval, 6)
   return (
     <Wrap section={section} global={props.settings} scheme={scheme}>
       <div className={`relative flex items-center overflow-hidden ${HEIGHTS[text(s.height)] ?? HEIGHTS.medium}`}>
-        {withImage ? (
+        {slides.length > 1 ? (
           <>
-            <Media src={text(s.image, "ph:dark")} regionId={props.region.id} className="" />
-            <div className="absolute inset-0 bg-black/35" />
+            {slides.map((slide, index) => (
+              <div
+                key={index}
+                className="absolute inset-0"
+                style={{ animation: `hero-${section.id}-${index} ${cycle}s linear infinite` }}
+              >
+                <SlideMedia desktop={slide.desktop} mobile={slide.mobile} regionId={props.region.id} />
+              </div>
+            ))}
+            <style>
+              {slides.map((_, index) => heroSlideKeyframes(section.id, index, slides.length)).join("")}
+            </style>
           </>
+        ) : slides.length === 1 ? (
+          <SlideMedia desktop={slides[0].desktop} mobile={slides[0].mobile} regionId={props.region.id} />
+        ) : withImage ? (
+          <Media src={text(s.image, "ph:dark")} regionId={props.region.id} className="" />
         ) : null}
+        {withImage && hasText ? <div className="absolute inset-0 bg-black/35" /> : null}
         <div
           className={`relative mx-auto flex w-full flex-col gap-5 px-6 py-20 ${center ? "items-center text-center" : "items-start"}`}
           style={{ maxWidth: num(props.settings.pageWidth, 1200), color: withImage ? "#ffffff" : undefined }}
@@ -319,6 +415,73 @@ function Hero({ section, props }: { section: ThemaSection; props: Props }) {
           </div>
         </div>
       </div>
+    </Wrap>
+  )
+}
+
+/** Faixa de benefícios: destaques em linha, com ícone redondo, título e texto, separados por linhas. */
+function BenefitStrip({ section, props }: { section: ThemaSection; props: Props }) {
+  const items = visible(section.blocks)
+  if (!items.length) {
+    return null
+  }
+  const scheme = findScheme(props.colorSchemes, section.settings.scheme)
+  const accent = scheme?.accent ?? "#1459E0"
+  return (
+    <Wrap section={section} global={props.settings} scheme={scheme}>
+      <ul className="grid gap-y-6 small:grid-cols-4 small:divide-x small:divide-black/10">
+        {items.map((item) => {
+          const Icon = ICONS[text(item.settings.icon) as keyof typeof ICONS] ?? Tag
+          return (
+            <li key={item.id} data-block-id={item.id} className="flex items-center gap-4 small:px-6">
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full"
+                style={{ backgroundColor: `${accent}1f`, color: accent }}
+              >
+                <Icon aria-hidden />
+              </span>
+              <div>
+                <p className="font-medium leading-tight">{text(item.settings.title)}</p>
+                <p className="txt-small mt-1 opacity-70">{text(item.settings.text)}</p>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Wrap>
+  )
+}
+
+/** Categorias com foto redonda, em uma linha que rola na horizontal, e link para ver todas. */
+function CategoryCarousel({ section, props }: { section: ThemaSection; props: Props }) {
+  const items = visible(section.blocks)
+  if (!items.length) {
+    return null
+  }
+  const s = section.settings
+  const scheme = findScheme(props.colorSchemes, s.scheme)
+  return (
+    <Wrap section={section} global={props.settings} scheme={scheme}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Title value={text(s.heading)} className="text-3xl small:text-4xl" />
+        {text(s.linkLabel) ? (
+          <ThemaLink href={text(s.linkLink, "/categories")} className="font-semibold" style={{ color: scheme?.accent }}>
+            {text(s.linkLabel)}
+          </ThemaLink>
+        ) : null}
+      </div>
+      <ul className="mt-8 flex snap-x gap-6 overflow-x-auto pb-2">
+        {items.map((item) => (
+          <li key={item.id} data-block-id={item.id} className="w-[130px] shrink-0 snap-start small:w-[150px]">
+            <ThemaLink href={text(item.settings.link, "/store")} className="flex flex-col items-center gap-3 text-center">
+              <span className="relative block aspect-square w-full overflow-hidden rounded-full border border-black/10">
+                <Media src={text(item.settings.image)} regionId={props.region.id} className="" />
+              </span>
+              <span className="text-sm leading-tight">{text(item.settings.label)}</span>
+            </ThemaLink>
+          </li>
+        ))}
+      </ul>
     </Wrap>
   )
 }
@@ -460,15 +623,30 @@ function renderSection(section: ThemaSection, props: Props) {
       const slideScheme = findScheme(props.colorSchemes, st.scheme)
       const isColor = text(st.mediaType) === "color"
       const center = text(st.align) === "center"
+      // O sombreamento só entra quando há texto ou botão por cima da imagem.
+      const hasText = [st.eyebrow, st.heading, st.body, st.buttonLabel].some((v) => text(v) !== "")
+      // Com imagem de celular, a imagem define a altura no celular (sem corte); o texto fica abaixo dela.
+      // Sem imagem de celular própria, o celular usa a imagem normal (se for enviada), inteira e sem corte.
+      const desktopImage = text(st.image)
+      const mobileImage = text(st.imageMobile) || (desktopImage.startsWith("data:") ? desktopImage : "")
+      const height = text(s.height)
       return (
         <Wrap key={section.id} section={section} global={global} scheme={scheme}>
-          <div className={`relative flex items-center overflow-hidden ${HEIGHTS[text(s.height)] ?? HEIGHTS.medium}`}>
+          <div
+            className={
+              mobileImage
+                ? `relative flex flex-col overflow-hidden small:flex-row small:items-center ${HEIGHTS_SMALL[height] ?? HEIGHTS_SMALL.medium}`
+                : `relative flex items-center overflow-hidden ${HEIGHTS[height] ?? HEIGHTS.medium}`
+            }
+          >
             {isColor ? (
               <div className="absolute inset-0" style={{ backgroundColor: slideScheme?.bg }} />
             ) : (
               <>
-                <Media src={text(st.image)} regionId={props.region.id} className="" />
-                <div className="absolute inset-0 bg-black/30" />
+                <SlideMedia desktop={text(st.image)} mobile={mobileImage} regionId={props.region.id} flow={!!mobileImage} />
+                {hasText ? (
+                  <div className={mobileImage ? "absolute inset-0 hidden bg-black/30 small:block" : "absolute inset-0 bg-black/30"} />
+                ) : null}
               </>
             )}
             <div
@@ -580,6 +758,12 @@ function renderSection(section: ThemaSection, props: Props) {
         </Wrap>
       )
     }
+
+    case "benefit-strip":
+      return <BenefitStrip key={section.id} section={section} props={props} />
+
+    case "category-carousel":
+      return <CategoryCarousel key={section.id} section={section} props={props} />
 
     case "icons-with-text":
       return (

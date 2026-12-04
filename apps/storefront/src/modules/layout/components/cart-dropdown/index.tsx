@@ -11,6 +11,8 @@ import { retrieveCart } from "@lib/data/cart"
 import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import { ShoppingCart } from "@medusajs/icons"
+import { useCartUi } from "@modules/cart/components/cart-drawer"
 import { Button } from "@modules/common/components/ui"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
@@ -41,6 +43,15 @@ const CartDropdown = ({
   const close = () => setCartDropdownOpen(false)
 
   const totalItems = countItems(cartState)
+  // No modo "Carrinho drawer" o ícone do topo abre a sacola lateral, sem o menu suspenso.
+  const { mode, openDrawer, buttonText, colors } = useCartUi()
+  const isDrawer = mode === "drawer"
+  // No modo "Pular carrinho" não há menu suspenso: o topo e o botão de comprar levam direto ao checkout.
+  const isCheckout = mode === "checkout"
+  // No modo "Carrinho página" o topo é só um link: passar o mouse não faz nada e o clique vai direto à página.
+  const isPage = mode === "page"
+  // No modo "Dropdown" o botão do menu leva direto ao checkout.
+  const isDropdown = mode === "dropdown"
 
   const subtotal = cartState?.subtotal ?? 0
   const itemRef = useRef<number>(totalItems || 0)
@@ -97,26 +108,69 @@ const CartDropdown = ({
 
   // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
+    if (isDrawer || isCheckout || isPage) {
+      itemRef.current = totalItems
+      return
+    }
     if (itemRef.current !== totalItems && !pathname.includes("/cart")) {
       itemRef.current = totalItems
       timedOpen()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, pathname])
+  }, [totalItems, pathname, isDrawer, isCheckout, isPage])
+
+  // Ícone com a quantidade; o nome acessível continua "Carrinho (n)" para leitores de tela.
+  const cartLabel = `${t("Cart")} (${totalItems})`
+  const cartIcon = (
+    <span className="flex items-center gap-x-1" aria-label={cartLabel}>
+      <ShoppingCart />
+      <span className="txt-compact-small-plus">{totalItems}</span>
+    </span>
+  )
+
+  if (isCheckout || isPage) {
+    return (
+      <LocalizedClientLink
+        href={isCheckout ? "/checkout" : "/cart"}
+        className="flex h-full items-center hover:text-ui-fg-base"
+        data-testid="nav-cart-link"
+        aria-label={cartLabel}
+      >
+        {cartIcon}
+      </LocalizedClientLink>
+    )
+  }
+
+  if (isDrawer) {
+    return (
+      <button
+        type="button"
+        className="flex h-full items-center hover:text-ui-fg-base"
+        data-testid="nav-cart-link"
+        aria-label={cartLabel}
+        onClick={openDrawer}
+      >
+        {cartIcon}
+      </button>
+    )
+  }
 
   return (
     <div
-      className="h-full z-50"
+      className="flex h-full items-center z-50"
       onMouseEnter={openAndCancel}
       onMouseLeave={close}
     >
-      <Popover className="relative h-full">
-        <PopoverButton className="h-full">
+      <Popover className="relative flex h-full items-center">
+        <PopoverButton className="flex h-full items-center">
           <LocalizedClientLink
             className="hover:text-ui-fg-base"
             href="/cart"
             data-testid="nav-cart-link"
-          >{`${t("Cart")} (${totalItems})`}</LocalizedClientLink>
+            aria-label={cartLabel}
+          >
+            {cartIcon}
+          </LocalizedClientLink>
         </PopoverButton>
         <Transition
           show={cartDropdownOpen}
@@ -222,13 +276,14 @@ const CartDropdown = ({
                       })}
                     </span>
                   </div>
-                  <LocalizedClientLink href="/cart" passHref>
+                  <LocalizedClientLink href={isDropdown ? "/checkout" : "/cart"} passHref>
                     <Button
                       className="w-full"
                       size="large"
                       data-testid="go-to-cart-button"
+                      style={isDropdown ? { background: colors.buttonBg, color: colors.buttonText } : undefined}
                     >
-                      {t("Go to cart")}
+                      {isDropdown ? buttonText : t("Go to cart")}
                     </Button>
                   </LocalizedClientLink>
                 </div>

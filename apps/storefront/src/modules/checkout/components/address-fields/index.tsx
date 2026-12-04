@@ -5,7 +5,7 @@ import { MagnifyingGlass } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import { Field, FieldGroup, FieldRow, SelectField } from "@modules/checkout/components/field"
 import Spinner from "@modules/common/icons/spinner"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 /** Endereço brasileiro. Nome e telefone vêm da seção Identificação. */
 export type AddressForm = {
@@ -42,7 +42,7 @@ export const emptyAddress = (): AddressForm => ({
 export const addressFromCart = (
   address: HttpTypes.StoreCartAddress | null | undefined
 ): AddressForm => {
-  // O Medusa cria o carrinho com um endereço só com o país; para o formulário é como se não houvesse.
+  // A Avallio cria o carrinho com um endereço só com o país; para o formulário é como se não houvesse.
   if (!address || !address.postal_code) return emptyAddress()
   const line = address.address_1 ?? ""
   const cut = line.lastIndexOf(", ")
@@ -125,6 +125,11 @@ type AddressFieldsProps = {
 const AddressFields = ({ value, onChange, prefix, cepLookup = true }: AddressFieldsProps) => {
   const t = useT()
   const [loadingCep, setLoadingCep] = useState(false)
+  // A consulta do CEP demora; ela deve preencher a partir do que está na tela agora, não do que existia ao digitar.
+  const latest = useRef(value)
+  useEffect(() => {
+    latest.current = value
+  }, [value])
 
   const set = (patch: Partial<AddressForm>) => onChange({ ...value, ...patch })
 
@@ -136,13 +141,14 @@ const AddressFields = ({ value, onChange, prefix, cepLookup = true }: AddressFie
       const res = await fetch(`https://viacep.com.br/ws/${digits}/json/`)
       const data = res.ok ? await res.json() : null
       if (data && !data.erro) {
+        const current = latest.current
         onChange({
-          ...value,
+          ...current,
           postal_code: maskCep(digits),
-          street: data.logradouro || value.street,
-          neighborhood: data.bairro || value.neighborhood,
-          city: data.localidade || value.city,
-          province: data.uf || value.province,
+          street: data.logradouro || current.street,
+          neighborhood: data.bairro || current.neighborhood,
+          city: data.localidade || current.city,
+          province: data.uf || current.province,
         })
       }
     } catch {

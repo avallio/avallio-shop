@@ -1,7 +1,7 @@
 "use client"
 
 import { useT } from "@lib/i18n/client"
-import { isAdyen, isManual, isStripeLike } from "@lib/constants"
+import { isAdyen, isManual, isMercadoPago, isStripeLike } from "@lib/constants"
 import { placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
@@ -11,6 +11,7 @@ import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
 import AdyenPaymentButton from "./adyen-payment-button"
+import MercadoPagoPaymentButton from "./mercadopago-payment-button"
 
 // Botão principal do checkout: largura total, cores do painel de aparência.
 const PAY_BUTTON_CLASS =
@@ -39,7 +40,7 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     !cart.email ||
     (cart.shipping_methods?.length ?? 0) < 1
 
-  const paymentSession = cart.payment_collection?.payment_sessions?.[0]
+  const paymentSession = cart.payment_collection?.payment_sessions?.find((s) => s.status === "pending")
 
   switch (true) {
     case isStripeLike(paymentSession?.provider_id):
@@ -54,6 +55,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
     case isAdyen(paymentSession?.provider_id):
       return (
         <AdyenPaymentButton
+          notReady={notReady}
+          cart={cart}
+          data-testid={dataTestId}
+        />
+      )
+    case isMercadoPago(paymentSession?.provider_id):
+      return (
+        <MercadoPagoPaymentButton
           notReady={notReady}
           cart={cart}
           data-testid={dataTestId}

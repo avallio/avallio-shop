@@ -1,7 +1,8 @@
 "use server"
 
 import { sdk } from "@lib/config"
-import medusaError from "@lib/util/medusa-error"
+import { getCartSettings } from "@lib/data/checkout-settings"
+import avallioError from "@lib/util/avallio-error"
 import { HttpTypes } from "@medusajs/types"
 import { revalidateTag } from "next/cache"
 import { redirect } from "next/navigation"
@@ -111,7 +112,7 @@ export async function updateCart(data: HttpTypes.StoreUpdateCart) {
 
       return cart
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function addToCart({
@@ -132,6 +133,8 @@ export async function addToCart({
   if (!cart) {
     throw new Error("Error retrieving or creating cart")
   }
+
+  await assertWithinOrderLimit(cart.id, quantity)
 
   const headers = {
     ...(await getAuthHeaders()),
@@ -154,7 +157,22 @@ export async function addToCart({
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
     })
-    .catch(medusaError)
+    .catch(avallioError)
+}
+
+/**
+ * Recusa a gravação se o carrinho passar do "Máximo de itens por pedido". `lineId` é a linha que muda,
+ * se houver: a quantidade dela sai da conta e entra a nova.
+ */
+async function assertWithinOrderLimit(cartId: string, quantity: number, lineId?: string) {
+  const [cart, { maxItemsPerOrder }] = await Promise.all([retrieveCart(cartId, "*items"), getCartSettings()])
+  const others = (cart?.items ?? [])
+    .filter((item) => item.id !== lineId)
+    .reduce((sum, item) => sum + item.quantity, 0)
+
+  if (others + quantity > maxItemsPerOrder) {
+    throw new Error(`Limite de ${maxItemsPerOrder} itens por pedido.`)
+  }
 }
 
 export async function updateLineItem({
@@ -174,6 +192,8 @@ export async function updateLineItem({
     throw new Error("Missing cart ID when updating line item")
   }
 
+  await assertWithinOrderLimit(cartId, quantity, lineId)
+
   const headers = {
     ...(await getAuthHeaders()),
   }
@@ -187,7 +207,7 @@ export async function updateLineItem({
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function deleteLineItem(lineId: string) {
@@ -214,7 +234,7 @@ export async function deleteLineItem(lineId: string) {
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function setShippingMethod({
@@ -234,7 +254,7 @@ export async function setShippingMethod({
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function initiatePaymentSession(
@@ -252,7 +272,7 @@ export async function initiatePaymentSession(
       revalidateTag(cartCacheTag, { expire: 0 })
       return resp
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function applyPromotions(codes: string[]) {
@@ -275,7 +295,7 @@ export async function applyPromotions(codes: string[]) {
       const fulfillmentCacheTag = await getCacheTag("fulfillment")
       revalidateTag(fulfillmentCacheTag, { expire: 0 })
     })
-    .catch(medusaError)
+    .catch(avallioError)
 }
 
 export async function applyGiftCard(_code: string) {
@@ -332,7 +352,7 @@ export async function placeOrder(cartId?: string) {
       revalidateTag(cartCacheTag, { expire: 0 })
       return cartRes
     })
-    .catch(medusaError)
+    .catch(avallioError)
 
   if (cartRes?.type === "order") {
     const countryCode =
@@ -424,7 +444,7 @@ async function afterPurchaseTarget(provider: string): Promise<string | null> {
   try {
     const { settings } = await sdk.client.fetch<{ settings: Record<string, Record<string, unknown> | null> }>(
       "/store/checkout-settings",
-      { method: "GET", cache: "no-store" }
+      { method: "GET", next: { revalidate: 30 } }
     )
     const value = (settings["checkout-redirect-settings:v1"] as Record<string, unknown> | null)?.[key]
     if (typeof value !== "string" || !value.trim()) return null

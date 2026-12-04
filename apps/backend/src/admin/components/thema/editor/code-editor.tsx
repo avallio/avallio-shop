@@ -161,7 +161,7 @@ export const CodeEditor = ({
           </button>
         </div>
         <Button size="small" variant="secondary" asChild>
-          <Link to={`/thema/temas/${themeId}/editor`}>Voltar ao editor</Link>
+          <Link to={`/temas/${themeId}/editor`}>Voltar ao editor</Link>
         </Button>
         <Button size="small" variant="secondary" onClick={() => exportAs("zip")}>
           Exportar zip

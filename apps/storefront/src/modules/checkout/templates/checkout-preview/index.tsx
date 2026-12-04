@@ -12,6 +12,7 @@ import { useEffect, useState } from "react"
 /** Mensagens trocadas com o painel do admin. Só o painel de origem é aceito. */
 export const PREVIEW_DRAFT_MESSAGE = "checkout1-draft"
 export const PREVIEW_READY_MESSAGE = "checkout1-ready"
+export const PREVIEW_HEIGHT_MESSAGE = "checkout1-height"
 
 type Props = {
   cart: HttpTypes.StoreCart
@@ -49,7 +50,24 @@ const CheckoutPreview = ({ cart, shippingMethods, paymentMethods, savedSettings,
     if (window.parent !== window) {
       window.parent.postMessage({ type: PREVIEW_READY_MESSAGE }, adminOrigin)
     }
-    return () => window.removeEventListener("message", onMessage)
+
+    // Informa a altura do conteúdo, para o painel ajustar o quadro sem espaço sobrando.
+    const reportHeight = () => {
+      if (window.parent === window) return
+      // A página tem altura mínima de tela cheia; tirando-a, a altura medida é só a do conteúdo.
+      const root = document.querySelector<HTMLElement>(".checkout-page")
+      if (root) root.style.minHeight = "0"
+      const height = Math.ceil(root ? root.getBoundingClientRect().height : document.body.scrollHeight)
+      window.parent.postMessage({ type: PREVIEW_HEIGHT_MESSAGE, height }, adminOrigin)
+    }
+    const observer = new ResizeObserver(reportHeight)
+    observer.observe(document.body)
+    reportHeight()
+
+    return () => {
+      window.removeEventListener("message", onMessage)
+      observer.disconnect()
+    }
   }, [adminOrigin, savedSettings.customCss])
 
   return (

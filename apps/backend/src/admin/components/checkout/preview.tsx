@@ -53,7 +53,15 @@ export const CheckoutPreview = ({ settings: s }: { settings: CheckoutSettings })
       </div>
       <div className="overflow-hidden rounded-b-lg border-t text-[#111]" style={{ fontFamily: "Inter, sans-serif" }}>
         <div className="relative flex items-center justify-between border-b border-[#e6e6e6] bg-white px-4 py-3">
-          <div className={s.logoPosition === "center" ? "absolute left-1/2 -translate-x-1/2" : ""}>
+          <div
+            className={
+              s.logoPosition === "center"
+                ? "absolute left-1/2 -translate-x-1/2"
+                : s.logoPosition === "right"
+                  ? "ml-auto"
+                  : ""
+            }
+          >
             {s.logoDataUrl ? (
               <img src={s.logoDataUrl} alt="" className="h-7 w-auto max-w-[140px] object-contain" />
             ) : (
@@ -62,6 +70,9 @@ export const CheckoutPreview = ({ settings: s }: { settings: CheckoutSettings })
           </div>
           {s.showCartIcon && <span style={{ color: accent }}>🛍</span>}
         </div>
+        {s.headerBannerDataUrl && (
+          <img src={s.headerBannerDataUrl} alt="" className="block h-auto w-full" />
+        )}
         <div className="px-4 py-3 text-[12px]" style={{ background: c("summaryBg") }}>
           <div className="flex justify-between">
             <span style={{ color: accent }}>Resumo do pedido ⌄</span>

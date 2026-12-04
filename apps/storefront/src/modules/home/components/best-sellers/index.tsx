@@ -45,7 +45,7 @@ export default async function BestSellers({
         >
           {products.map((product) => (
             <li key={product.id}>
-              <ProductPreview product={product} region={region} isFeatured />
+              <ProductPreview product={product} region={region} />
             </li>
           ))}
         </ul>

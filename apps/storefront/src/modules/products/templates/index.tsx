@@ -29,7 +29,7 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
         className="content-container py-8 sm:py-12 relative"
         data-testid="product-container"
       >
-        <div className="grid grid-cols-1 small:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-10 items-start">
+        <div className="grid grid-cols-1 small:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-x-12 lg:gap-x-16 gap-y-10 items-start">
           {/* LADO ESQUERDO: Galeria de Fotos / Imagem em destaque */}
           <div className="w-full small:sticky small:top-24">
             <VariantImageGallery product={product} />

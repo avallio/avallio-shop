@@ -30,7 +30,17 @@ export const previewUrl = (token: string, templateKey: string) =>
  * A loja de verdade dentro do editor: um iframe com a página /thema-preview da vitrine desenhando o rascunho.
  * A conversa com a página é por postMessage, sempre restrita ao endereço da vitrine.
  */
-export const LivePreviewFrame = ({ token, templateKey, mobile, version, inspector, selection, onSelect, onKeyDown, scrollToSectionId }: Props) => {
+export const LivePreviewFrame = ({
+  token,
+  templateKey,
+  mobile,
+  version,
+  inspector,
+  selection,
+  onSelect,
+  onKeyDown,
+  scrollToSectionId,
+}: Props) => {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
   const pending = useRef<object[]>([])

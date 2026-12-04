@@ -3,8 +3,9 @@ import { Button, Input, Popover, Text, clx } from "@medusajs/ui"
 import { useMemo, useRef, useState } from "react"
 import { TEMPLATES as ALL_TEMPLATES, templateLabel } from "../../../../lib/thema/templates"
 
-// A loja só desenha a página inicial com o tema. As outras páginas ainda usam o layout atual, então não são oferecidas.
-const TEMPLATES = ALL_TEMPLATES.filter((t) => t.key === "index")
+// Só entram os modelos que a loja já desenha com o tema. Os outros ainda não têm rota na vitrine.
+const WIRED = new Set(["index", "product", "collection", "cart", "checkout", "search", "page"])
+const TEMPLATES = ALL_TEMPLATES.filter((t) => WIRED.has(t.key))
 
 interface Item {
   key: string

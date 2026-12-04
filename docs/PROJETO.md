@@ -22,13 +22,13 @@ Plataforma própria, construída só com repositórios open source gratuitos. Me
                      Caddy (HTTPS)
         ┌──────────────┼──────────────┐
         │              │              │
-   Vitrine Next.js   API Medusa    Arquivos
+   Vitrine Next.js   API Avallio   Arquivos
    loja.dominio      (N réplicas)  SeaweedFS
         └──── api ─────┤
                        │
         ┌──────────────┼──────────────┐
         │              │              │
-     Postgres        Valkey       Worker Medusa
+     Postgres        Valkey       Worker Avallio
      + backup      filas/locks    (N réplicas)
                                       │
                        E-mail, NF-e, frete, ERP

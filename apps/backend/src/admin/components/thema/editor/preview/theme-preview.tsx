@@ -178,7 +178,7 @@ function Header({ section, ctx }: { section: Section; ctx: PreviewCtx }) {
       <Inner section={section}>
         <div className="tp-header-row">
           <span className="tp-logo" style={section.settings.logoPosition === "center" ? { order: 1, flex: 1, textAlign: "center" } : undefined}>
-            {str(s.storeName, "Minha loja")}
+            {section.settings.logoImage ? <img src={str(section.settings.logoImage)} alt="" className="tp-logo-img" /> : "Loja"}
           </span>
           <nav className="tp-nav" aria-label="Menu da vitrine" style={section.settings.logoPosition === "center" ? { flex: "none" } : undefined}>
             {visible(section.blocks).map((b) => (

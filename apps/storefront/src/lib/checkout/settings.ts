@@ -32,7 +32,8 @@ export interface CheckoutSettings {
   timerTextColor: string
   storeName: string
   logoDataUrl: string | null
-  logoPosition: "left" | "center"
+  headerBannerDataUrl: string | null
+  logoPosition: "left" | "center" | "right"
   // Rodapé
   footerBg: string
   footerText: string
@@ -122,6 +123,7 @@ export const CHECKOUT_DEFAULTS: CheckoutSettings = {
   timerTextColor: "#111111",
   storeName: "",
   logoDataUrl: null,
+  headerBannerDataUrl: null,
   logoPosition: "left",
   footerBg: "#F5F5F5",
   footerText: "#666666",
@@ -193,7 +195,7 @@ export const mergeCheckoutSettings = (raw: Record<string, unknown> | null | unde
   for (const key of Object.keys(CHECKOUT_DEFAULTS) as (keyof CheckoutSettings)[]) {
     const def = CHECKOUT_DEFAULTS[key]
     const val = raw[key]
-    if (key === "logoDataUrl") {
+    if (key === "logoDataUrl" || key === "headerBannerDataUrl") {
       if (val === null || (typeof val === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(val))) out[key] = val
       continue
     }

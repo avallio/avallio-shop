@@ -3,9 +3,11 @@ import { Metadata } from "next"
 
 import { listCartOptions, retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
+import { getCartSettings } from "@lib/data/checkout-settings"
 import { getActiveTheme } from "@lib/data/thema"
 import { getBaseURL } from "@lib/util/env"
 import { StoreCartShippingOption } from "@medusajs/types"
+import { CartUiProvider } from "@modules/cart/components/cart-drawer"
 import CartMismatchBanner from "@modules/layout/components/cart-mismatch-banner"
 import Footer from "@modules/layout/templates/footer"
 import Nav from "@modules/layout/templates/nav"
@@ -23,12 +25,14 @@ export const metadata: Metadata = {
 
 export default async function PageLayout(props: {
   children: React.ReactNode
-  params: Promise<{ locale: string }>
+  params: Promise<{ locale: string; countryCode: string }>
 }) {
-  setRequestLocale((await props.params).locale)
+  const { locale } = await props.params
+  setRequestLocale(locale)
   const customer = await retrieveCustomer()
   const cart = await retrieveCart()
   const theme = await getActiveTheme()
+  const cartSettings = await getCartSettings()
   let shippingOptions: StoreCartShippingOption[] = []
 
   if (cart) {
@@ -37,9 +41,8 @@ export default async function PageLayout(props: {
     shippingOptions = shipping_options
   }
 
-  return (
+  const pageBody = (
     <>
-      {theme && <ThemaStyle settings={theme.settings} colorSchemes={theme.colorSchemes} />}
       <Nav />
       {customer && cart && (
         <CartMismatchBanner customer={customer} cart={cart} />
@@ -55,5 +58,23 @@ export default async function PageLayout(props: {
       {props.children}
       <Footer />
     </>
+  )
+
+  return (
+    <CartUiProvider
+      mode={cartSettings.cartMode}
+      freeShippingFrom={cartSettings.freeShippingFrom}
+      maxItemsPerOrder={cartSettings.maxItemsPerOrder}
+      colors={cartSettings.drawerColors}
+      buttonText={cartSettings.buttonText}
+    >
+      {theme && (
+        <ThemaStyle
+          settings={theme.settings}
+          colorSchemes={theme.colorSchemes}
+        />
+      )}
+      {pageBody}
+    </CartUiProvider>
   )
 }

@@ -43,7 +43,7 @@ export const ThemeLoader = ({
             </Button>
           )}
           <Button size="small" variant="secondary" asChild>
-            <Link to="/thema/temas">Voltar para os temas</Link>
+            <Link to="/temas">Voltar para os temas</Link>
           </Button>
         </div>
       </Container>

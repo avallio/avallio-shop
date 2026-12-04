@@ -1,10 +1,10 @@
-// Camada de dados compartilhada pelas telas de configuração do checkout, guardada no backend do Medusa.
-import Medusa from "@medusajs/js-sdk"
+// Camada de dados compartilhada pelas telas de configuração do checkout, guardada no backend da Avallio.
+import Avallio from "@medusajs/js-sdk"
 import { toast } from "@medusajs/ui"
 
 declare const __BACKEND_URL__: string | undefined
 
-const sdk = new Medusa({
+const sdk = new Avallio({
   baseUrl: __BACKEND_URL__ || "/",
   auth: { type: "session" },
 })

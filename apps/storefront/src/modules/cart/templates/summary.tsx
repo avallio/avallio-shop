@@ -7,10 +7,16 @@ import CartTotals from "@modules/common/components/cart-totals"
 import Divider from "@modules/common/components/divider"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import ShippingCalc from "@modules/cart/components/shipping-calc"
 import { HttpTypes } from "@medusajs/types"
 
 type SummaryProps = {
   cart: HttpTypes.StoreCart
+  showShippingCalc?: boolean
+  preview?: boolean
+  // Texto e cores do botão de finalizar, os mesmos da sacola.
+  buttonText?: string
+  buttonColors?: { buttonBg: string; buttonText: string }
 }
 
 function getCheckoutStep(cart: HttpTypes.StoreCart) {
@@ -23,7 +29,7 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
   }
 }
 
-const Summary = ({ cart }: SummaryProps) => {
+const Summary = ({ cart, showShippingCalc, preview, buttonText, buttonColors }: SummaryProps) => {
   const t = useT()
   const step = getCheckoutStep(cart)
 
@@ -32,14 +38,25 @@ const Summary = ({ cart }: SummaryProps) => {
       <Heading level="h2" className="text-[2rem] leading-[2.75rem]">
         {t("Summary")}
       </Heading>
-      <DiscountCode cart={cart} />
+      {!preview && <DiscountCode cart={cart} />}
+      {showShippingCalc && (
+        <>
+          <ShippingCalc cart={cart} preview={preview} />
+          <Divider />
+        </>
+      )}
       <Divider />
       <CartTotals totals={cart} />
       <LocalizedClientLink
         href={"/checkout?step=" + step}
         data-testid="checkout-button"
       >
-        <Button className="w-full h-10">{t("Go to checkout")}</Button>
+        <Button
+          className="w-full h-10"
+          style={buttonColors ? { background: buttonColors.buttonBg, color: buttonColors.buttonText } : undefined}
+        >
+          {buttonText ?? t("Go to checkout")}
+        </Button>
       </LocalizedClientLink>
     </div>
   )

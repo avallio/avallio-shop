@@ -1,5 +1,5 @@
-// Cliente das rotas /admin/thema/*. Os dados vivem no backend do Medusa (módulo thema).
-import Medusa from "@medusajs/js-sdk"
+// Cliente das rotas /admin/thema/*. Os dados vivem no backend da Avallio (módulo thema).
+import Avallio from "@medusajs/js-sdk"
 import type { ThemeContent } from "../../../lib/thema/types"
 
 declare const __BACKEND_URL__: string | undefined
@@ -11,7 +11,7 @@ export const STOREFRONT_URL = (typeof __STOREFRONT_URL__ === "string" ? __STOREF
 /** Token desta janela do editor, para o rascunho de pré-visualização. */
 export const newPreviewToken = () => globalThis.crypto.randomUUID()
 
-const sdk = new Medusa({
+const sdk = new Avallio({
   baseUrl: __BACKEND_URL__ || "/",
   auth: { type: "session" },
 })
@@ -64,6 +64,31 @@ export type SettingsInput = {
 }
 
 export type SettingsResult = { store: StoreAccess; privateSettings: PrivateView }
+
+export type ThemaPage = {
+  id: string
+  title: string
+  handle: string
+  visibility: "visible" | "hidden"
+  content: string
+  meta_title: string
+  meta_description: string
+  publish_at: string | null
+  template: "default"
+  created_at: string
+  updated_at: string
+}
+
+export type PageInput = {
+  title: string
+  handle: string
+  visibility: "visible" | "hidden"
+  content: string
+  meta_title: string
+  meta_description: string
+  publish_at: string | null
+  template: "default"
+}
 
 export type ThemaErrorCode =
   | "thema_conflict"
@@ -143,6 +168,8 @@ export const themaApi = {
     call<{ theme: ThemeMeta }>(`${BASE}/themes`, { method: "POST", body: input }),
   deleteTheme: (id: string) =>
     call<{ deleted: boolean; theme: ThemeMeta }>(`${BASE}/themes/${id}`, { method: "DELETE" }),
+  renameTheme: (id: string, name: string) =>
+    call<{ theme: ThemeMeta }>(`${BASE}/themes/${id}/rename`, { method: "POST", body: { name } }),
   publishTheme: (id: string) =>
     call<{ theme: ThemeMeta }>(`${BASE}/themes/${id}/publish`, { method: "POST", body: {} }),
   getContent: (id: string) =>
@@ -158,6 +185,10 @@ export const themaApi = {
   getSettings: () => call<SettingsResult>(`${BASE}/settings`),
   saveSettings: (input: SettingsInput) =>
     call<SettingsResult>(`${BASE}/settings`, { method: "POST", body: input }),
+  listPages: () => call<{ pages: ThemaPage[] }>(`${BASE}/pages`),
+  createPage: (input: PageInput) =>
+    call<{ page: ThemaPage }>(`${BASE}/pages`, { method: "POST", body: input }),
+  deletePage: (id: string) => call<{ deleted: boolean; id: string }>(`${BASE}/pages/${id}`, { method: "DELETE" }),
 }
 
 /** Mensagem curta para mostrar num aviso. */

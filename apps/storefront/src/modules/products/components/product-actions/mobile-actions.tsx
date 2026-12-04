@@ -74,12 +74,14 @@ const MobileActions: React.FC<MobileActionsProps> = ({
           leaveTo="opacity-0"
         >
           <div
-            className="bg-white flex flex-col gap-y-3 justify-center items-center text-large-regular p-4 h-full w-full border-t border-gray-200"
+            className="bg-white flex flex-col gap-y-3 justify-center items-center text-large-regular p-4 pb-[max(1rem,env(safe-area-inset-bottom))] h-full w-full border-t border-gray-200"
             data-testid="mobile-actions"
           >
-            <div className="flex items-center gap-x-2">
-              <span data-testid="mobile-title">{product.title}</span>
-              <span>—</span>
+            <div className="flex items-center gap-x-2 w-full min-w-0">
+              <span className="truncate min-w-0" data-testid="mobile-title">
+                {product.title}
+              </span>
+              <span className="shrink-0">—</span>
               {selectedPrice ? (
                 <div className="flex items-end gap-x-2 text-ui-fg-base">
                   {selectedPrice.price_type === "sale" && (
@@ -109,7 +111,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 type="button"
                 onClick={open}
                 variant="secondary"
-                className="w-full"
+                className="w-full h-12"
                 data-testid="mobile-actions-button"
               >
                 <div className="flex items-center justify-between w-full">
@@ -125,7 +127,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                 type="button"
                 onClick={handleAddToCart}
                 disabled={!inStock || !variant}
-                className="w-full"
+                className="w-full h-12 px-2 text-sm font-semibold"
                 isLoading={isAdding}
                 data-testid="mobile-cart-button"
               >
@@ -178,7 +180,7 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                       <X />
                     </button>
                   </div>
-                  <div className="bg-white px-6 py-12">
+                  <div className="bg-white px-6 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] max-h-[70vh] overflow-y-auto flex flex-col gap-y-6">
                     {(product.variants?.length ?? 0) > 1 && (
                       <div className="flex flex-col gap-y-6">
                         {(product.options || []).map((option) => {
@@ -197,6 +199,14 @@ const MobileActions: React.FC<MobileActionsProps> = ({
                         })}
                       </div>
                     )}
+                    <Button
+                      type="button"
+                      onClick={close}
+                      className="w-full h-12 font-semibold"
+                      data-testid="confirm-options-button"
+                    >
+                      {t("Confirm")}
+                    </Button>
                   </div>
                 </Dialog.Panel>
               </Transition.Child>

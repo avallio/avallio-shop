@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import { getCollectionByHandle } from "@lib/data/collections"
 import CollectionTemplate from "@modules/collections/templates"
+import ThemaTemplateFrame from "@modules/thema/components/template-frame"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 import { parseOptionValueIds } from "@lib/util/product-option-filters"
 
@@ -50,12 +51,14 @@ export default async function CollectionPage(props: Props) {
   }
 
   return (
-    <CollectionTemplate
-      collection={collection}
-      page={page}
-      sortBy={sortBy}
-      countryCode={params.countryCode}
-      optionValueIds={optionValueIds}
-    />
+    <ThemaTemplateFrame templateKey="collection" countryCode={params.countryCode}>
+      <CollectionTemplate
+        collection={collection}
+        page={page}
+        sortBy={sortBy}
+        countryCode={params.countryCode}
+        optionValueIds={optionValueIds}
+      />
+    </ThemaTemplateFrame>
   )
 }

@@ -1,0 +1,617 @@
+{
+  "format": "avallio-thema",
+  "formatVersion": 1,
+  "name": "Vitrine",
+  "versionLabel": "v1",
+  "content": {
+    "copy": {
+      "viewAll": "Ver todos",
+      "addToCart": "Adicionar ao carrinho",
+      "cartLabel": "Carrinho",
+      "subscribe": "Cadastrar",
+      "searchPlaceholder": "O que você está buscando?"
+    },
+    "footer": [
+      {
+        "id": "av-46",
+        "type": "footer",
+        "blocks": [
+          {
+            "id": "mv-f1",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/about",
+              "label": "Sobre a loja",
+              "column": "Institucional"
+            }
+          },
+          {
+            "id": "mv-f3",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/faq",
+              "label": "Perguntas frequentes",
+              "column": "Institucional"
+            }
+          },
+          {
+            "id": "mv-f6",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/returns",
+              "label": "Trocas e devoluções",
+              "column": "Políticas"
+            }
+          },
+          {
+            "id": "mv-f7",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/shipping",
+              "label": "Política de envios",
+              "column": "Políticas"
+            }
+          },
+          {
+            "id": "mv-f8",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/privacy",
+              "label": "Política de privacidade",
+              "column": "Políticas"
+            }
+          },
+          {
+            "id": "mv-f9",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/terms",
+              "label": "Termos e condições",
+              "column": "Políticas"
+            }
+          },
+          {
+            "id": "mv-f12",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/contact",
+              "label": "contato@exemplo.com.br",
+              "column": "Atendimento"
+            }
+          },
+          {
+            "id": "mv-f13",
+            "type": "footer-link",
+            "hidden": false,
+            "settings": {
+              "link": "/contact",
+              "label": "Seg–Sex, 9h às 17h",
+              "column": "Atendimento"
+            }
+          }
+        ],
+        "hidden": false,
+        "settings": {
+          "css": "",
+          "width": "page",
+          "scheme": "suave",
+          "divider": 1,
+          "copyright": "© 2026, Minha Loja. Todos os direitos reservados.",
+          "paddingTop": 48,
+          "paddingBottom": 32
+        }
+      }
+    ],
+    "header": [
+      {
+        "id": "av-1",
+        "type": "announcement-bar",
+        "blocks": [
+          {
+            "id": "mv-a1",
+            "type": "announcement",
+            "hidden": false,
+            "settings": {
+              "link": "/store",
+              "text": "Até 45% OFF + Frete Grátis!"
+            }
+          }
+        ],
+        "hidden": false,
+        "settings": {
+          "css": "",
+          "width": "page",
+          "scheme": "destaque",
+          "divider": 1,
+          "interval": 5,
+          "paddingTop": 8,
+          "paddingBottom": 8
+        }
+      },
+      {
+        "id": "av-5",
+        "type": "header",
+        "blocks": [
+          {
+            "id": "mv-1",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/store",
+              "label": "Mais vendidos"
+            }
+          },
+          {
+            "id": "mv-2",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/papelaria-e-escritorio",
+              "label": "Papelaria e Escritório"
+            }
+          },
+          {
+            "id": "mv-3",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/lavanderia-e-limpeza",
+              "label": "Lavanderia e Limpeza"
+            }
+          },
+          {
+            "id": "mv-4",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/utilidades-domesticas",
+              "label": "Utilidades Domésticas"
+            }
+          },
+          {
+            "id": "mv-5",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/higiene-pessoal",
+              "label": "Higiene Pessoal"
+            }
+          },
+          {
+            "id": "mv-6",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/ferramentas",
+              "label": "Ferramentas"
+            }
+          },
+          {
+            "id": "mv-7",
+            "type": "menu-link",
+            "hidden": false,
+            "settings": {
+              "link": "/categories/bebidas",
+              "label": "Bebidas"
+            }
+          }
+        ],
+        "hidden": false,
+        "settings": {
+          "css": "",
+          "width": "page",
+          "scheme": "claro",
+          "search": true,
+          "sticky": true,
+          "divider": 1,
+          "paddingTop": 16,
+          "logoPosition": "left",
+          "paddingBottom": 16,
+          "logoText": "LOJA"
+        }
+      }
+    ],
+    "version": 1,
+    "settings": {
+      "baseSize": 16,
+      "bodyFont": "sans",
+      "customCss": "",
+      "pageWidth": 1440,
+      "storeName": "Minha Loja",
+      "sectionGap": 0,
+      "buttonStyle": "solid",
+      "headingFont": "sans",
+      "buttonRadius": 8,
+      "cornerRadius": 12,
+      "installments": 12,
+      "defaultScheme": "claro",
+      "discountBadge": true,
+      "headingWeight": "bold",
+      "buttonUppercase": false,
+      "pageLayout": "vitrine"
+    },
+    "templates": {
+      "blog": [
+        {
+          "id": "av-63",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Blogs",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "cart": [
+        {
+          "id": "av-60",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Carrinho",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "page": [
+        {
+          "id": "av-62",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Páginas",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "index": [
+        {
+          "id": "mv-h1",
+          "type": "hero",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "eyebrow": "Novidades",
+            "heading": "da semana.",
+            "body": "Compra simples, frete rápido e preços que cabem no seu bolso.",
+            "align": "center",
+            "image": "ph:blue",
+            "width": "full",
+            "height": "medium",
+            "scheme": "escuro",
+            "divider": 0,
+            "useImage": false,
+            "paddingTop": 0,
+            "paddingBottom": 0,
+            "primaryLink": "/store",
+            "primaryLabel": "Ver ofertas",
+            "secondaryLink": "#categories",
+            "secondaryLabel": "Ver categorias"
+          }
+        },
+        {
+          "id": "mv-h2",
+          "type": "icons-with-text",
+          "blocks": [
+            {
+              "id": "mv-i1",
+              "type": "icon-item",
+              "hidden": false,
+              "settings": {
+                "icon": "truck",
+                "title": "Frete rápido",
+                "text": "Frete rápido para todo o Brasil."
+              }
+            },
+            {
+              "id": "mv-i2",
+              "type": "icon-item",
+              "hidden": false,
+              "settings": {
+                "icon": "shield",
+                "title": "Compra segura",
+                "text": "Pagamento criptografado, sempre."
+              }
+            },
+            {
+              "id": "mv-i3",
+              "type": "icon-item",
+              "hidden": false,
+              "settings": {
+                "icon": "return",
+                "title": "Troca fácil",
+                "text": "30 dias para trocar ou devolver."
+              }
+            },
+            {
+              "id": "mv-i4",
+              "type": "icon-item",
+              "hidden": false,
+              "settings": {
+                "icon": "headset",
+                "title": "Atendimento humano",
+                "text": "Seg–Sex, 9h às 17h."
+              }
+            }
+          ],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "",
+            "paddingTop": 40,
+            "paddingBottom": 40
+          }
+        },
+        {
+          "id": "mv-h3",
+          "type": "category-list",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "count": 8,
+            "width": "page",
+            "scheme": "claro",
+            "divider": 0,
+            "heading": "Compre por categoria",
+            "showAll": true,
+            "paddingTop": 64,
+            "paddingBottom": 64
+          }
+        },
+        {
+          "id": "mv-h4",
+          "type": "product-grid",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "count": 5,
+            "price": true,
+            "width": "page",
+            "scheme": "claro",
+            "source": "latest",
+            "divider": 1,
+            "heading": "Ofertas selecionadas",
+            "paddingTop": 64,
+            "subheading": "",
+            "paddingBottom": 48
+          }
+        },
+        {
+          "id": "mv-h5",
+          "type": "product-grid",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "count": 6,
+            "price": true,
+            "width": "page",
+            "scheme": "suave",
+            "source": "title",
+            "divider": 1,
+            "heading": "Mais vendidos",
+            "paddingTop": 64,
+            "subheading": "Os produtos que mais saem na loja, em um único lugar.",
+            "paddingBottom": 64
+          }
+        }
+      ],
+      "search": [
+        {
+          "id": "av-65",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Pesquisa",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "article": [
+        {
+          "id": "av-64",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Posts do blog",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "product": [
+        {
+          "id": "av-56",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Produtos",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "checkout": [
+        {
+          "id": "av-61",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Checkout e contas de cliente",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "password": [
+        {
+          "id": "av-66",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Senha",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "gift-card": [
+        {
+          "id": "av-59",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Cartão-presente",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "collection": [
+        {
+          "id": "av-57",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Coleções",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ],
+      "collections-list": [
+        {
+          "id": "av-58",
+          "type": "main-content",
+          "blocks": [],
+          "hidden": false,
+          "settings": {
+            "css": "",
+            "width": "page",
+            "scheme": "claro",
+            "divider": 1,
+            "heading": "Lista de coleções",
+            "paddingTop": 16,
+            "contentWidth": "narrow",
+            "paddingBottom": 16
+          }
+        }
+      ]
+    },
+    "colorSchemes": [
+      {
+        "id": "claro",
+        "name": "Claro",
+        "bg": "#FFFFFF",
+        "text": "#1B2733",
+        "accent": "#0E7490",
+        "buttonBg": "#0E7490",
+        "buttonText": "#FFFFFF"
+      },
+      {
+        "id": "suave",
+        "name": "Suave",
+        "bg": "#F7F7F7",
+        "text": "#1B2733",
+        "accent": "#0E7490",
+        "buttonBg": "#0E7490",
+        "buttonText": "#FFFFFF"
+      },
+      {
+        "id": "escuro",
+        "name": "Escuro",
+        "bg": "#0F172A",
+        "text": "#FFFFFF",
+        "accent": "#34D399",
+        "buttonBg": "#34D399",
+        "buttonText": "#0F172A"
+      },
+      {
+        "id": "destaque",
+        "name": "Destaque",
+        "bg": "#0E7490",
+        "text": "#FFFFFF",
+        "accent": "#FFFFFF",
+        "buttonBg": "#FFFFFF",
+        "buttonText": "#0E7490"
+      }
+    ]
+  }
+}

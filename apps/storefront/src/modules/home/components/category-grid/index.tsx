@@ -58,7 +58,7 @@ export default async function CategoryGrid({
               href={`/categories/${category.handle}`}
               className="group block"
             >
-              <Thumbnail thumbnail={thumbnails[i]} alt="" size="full" isFeatured />
+              <Thumbnail thumbnail={thumbnails[i]} alt="" size="full" />
               <Text className="txt-compact-medium mt-4 text-ui-fg-base group-hover:underline">
                 {category.name}
               </Text>

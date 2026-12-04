@@ -17,9 +17,13 @@ services:
         value: "https://avallio.com,https://admin.avallio.com"
       - key: AUTH_CORS
         value: "https://avallio.com,https://www.avallio.com"
+      - key: STOREFRONT_URL
+        value: "https://avallio.com"
       - key: JWT_SECRET
         generateValue: true
       - key: COOKIE_SECRET
         generateValue: true
       - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
         sync: false

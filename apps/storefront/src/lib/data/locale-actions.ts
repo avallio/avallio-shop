@@ -6,7 +6,7 @@ import { cookies as nextCookies } from "next/headers"
 import { getRequestBackendLocale } from "@lib/i18n/server"
 import { getAuthHeaders, getCacheTag, getCartId } from "./cookies"
 
-const LOCALE_COOKIE_NAME = "_medusa_locale"
+const LOCALE_COOKIE_NAME = "_avallio_locale"
 
 /**
  * Gets the current locale from cookies

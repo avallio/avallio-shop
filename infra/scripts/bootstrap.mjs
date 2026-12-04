@@ -41,7 +41,7 @@ if (!existsSync(envPath)) {
 }
 
 console.log("Construindo as imagens e subindo o backend...")
-compose(["up", "-d", "--build", "--wait", "caddy", "medusa-server", "medusa-worker", "db-backup"])
+compose(["up", "-d", "--build", "--wait", "caddy", "avallio-server", "avallio-worker", "db-backup"])
 
 const token = compose(
   [
@@ -50,9 +50,9 @@ const token = compose(
     "postgres",
     "psql",
     "-U",
-    "medusa",
+    "avallio",
     "-d",
-    "medusa",
+    "avallio",
     "-tAc",
     "select token from api_key where type = 'publishable' and revoked_at is null and deleted_at is null order by created_at limit 1",
   ],

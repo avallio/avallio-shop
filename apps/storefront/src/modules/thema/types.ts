@@ -27,8 +27,13 @@ export type ThemaColorScheme = {
   buttonText: string
 }
 
+export type ThemaMenuItem = { id: string; label: string; link: string }
+export type ThemaMenu = { id: string; name: string; items: ThemaMenuItem[] }
+
 export type ThemaContent = {
   version: number
+  /** Menus do tema, escolhidos pelos rodapés. Temas antigos podem não ter. */
+  menus?: ThemaMenu[]
   header: ThemaSection[]
   footer: ThemaSection[]
   templates: Record<string, ThemaSection[]>

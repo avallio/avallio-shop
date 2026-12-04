@@ -111,8 +111,8 @@ medusaIntegrationTestRunner({
 
       it("adiciona um tema do catálogo", async () => {
         await overview()
-        const added = await api.post(THEMES, { catalogId: "medusa" }, admin)
-        expect(added.data.theme).toMatchObject({ name: "Medusa", source: "catalog", role: "unpublished" })
+        const added = await api.post(THEMES, { catalogId: "avallio" }, admin)
+        expect(added.data.theme).toMatchObject({ name: "Avallio", source: "catalog", role: "unpublished" })
         const bad = await fail(api.post(THEMES, { catalogId: "nao-existe" }, admin))
         expect(bad.status).toEqual(404)
       })
@@ -191,43 +191,43 @@ medusaIntegrationTestRunner({
         expect(Object.keys(read.data.content.templates)).toHaveLength(12)
 
         const content = read.data.content
-        content.settings.storeName = "Loja gravada"
+        content.settings.customCss = "Loja gravada"
         const saved = await api.post(contentPath(main.id), { baseVersion: 1, content }, admin)
         expect(saved.data.version).toEqual(2)
-        expect(saved.data.content.settings.storeName).toEqual("Loja gravada")
+        expect(saved.data.content.settings.customCss).toEqual("Loja gravada")
 
         const again = await api.get(contentPath(main.id), admin)
         expect(again.data.content.version).toEqual(2)
-        expect(again.data.content.settings.storeName).toEqual("Loja gravada")
+        expect(again.data.content.settings.customCss).toEqual("Loja gravada")
         expect(new Date(again.data.theme.lastSavedAt).getTime()).toBeGreaterThanOrEqual(new Date(main.lastSavedAt).getTime())
       })
 
       it("outra sessão vê o que foi gravado", async () => {
         const { main } = await overview()
         const content = (await api.get(contentPath(main.id), admin)).data.content
-        content.settings.storeName = "Visto por outro"
+        content.settings.customCss = "Visto por outro"
         await api.post(contentPath(main.id), { baseVersion: 1, content }, admin)
 
         const other = await loginAs("outro@test.com")
         const read = await api.get(contentPath(main.id), other)
-        expect(read.data.content.settings.storeName).toEqual("Visto por outro")
+        expect(read.data.content.settings.customCss).toEqual("Visto por outro")
       })
 
       it("avisa edição em outra janela (409) e deixa salvar com force", async () => {
         const { main } = await overview()
         const content = (await api.get(contentPath(main.id), admin)).data.content
-        content.settings.storeName = "Primeira"
+        content.settings.customCss = "Primeira"
         await api.post(contentPath(main.id), { baseVersion: 1, content }, admin)
 
-        content.settings.storeName = "Segunda, com versão velha"
+        content.settings.customCss = "Segunda, com versão velha"
         const conflict = await fail(api.post(contentPath(main.id), { baseVersion: 1, content }, admin))
-        // O Medusa troca a mensagem dos erros de conflito por um texto genérico, então a tela reconhece pelo status 409.
+        // O backend troca a mensagem dos erros de conflito por um texto genérico, então a tela reconhece pelo status 409.
         expect(conflict.status).toEqual(409)
-        expect((await api.get(contentPath(main.id), admin)).data.content.settings.storeName).toEqual("Primeira")
+        expect((await api.get(contentPath(main.id), admin)).data.content.settings.customCss).toEqual("Primeira")
 
         const forced = await api.post(contentPath(main.id), { baseVersion: 1, content, force: true }, admin)
         expect(forced.data.version).toEqual(3)
-        expect(forced.data.content.settings.storeName).toEqual("Segunda, com versão velha")
+        expect(forced.data.content.settings.customCss).toEqual("Segunda, com versão velha")
       })
 
       it("recusa conteúdo inválido sem gravar nada", async () => {
@@ -259,18 +259,18 @@ medusaIntegrationTestRunner({
       it("cada tema tem o seu conteúdo, e a cópia leva as edições", async () => {
         const { main } = await overview()
         const content = (await api.get(contentPath(main.id), admin)).data.content
-        content.settings.storeName = "Para copiar"
+        content.settings.customCss = "Para copiar"
         await api.post(contentPath(main.id), { baseVersion: 1, content }, admin)
 
         const copy = await duplicate(main.id)
         const copied = await api.get(contentPath(copy.id), admin)
-        expect(copied.data.content.settings.storeName).toEqual("Para copiar")
+        expect(copied.data.content.settings.customCss).toEqual("Para copiar")
         expect(copied.data.content.version).toEqual(1)
 
         const edited = copied.data.content
-        edited.settings.storeName = "Só na cópia"
+        edited.settings.customCss = "Só na cópia"
         await api.post(contentPath(copy.id), { baseVersion: 1, content: edited }, admin)
-        expect((await api.get(contentPath(main.id), admin)).data.content.settings.storeName).toEqual("Para copiar")
+        expect((await api.get(contentPath(main.id), admin)).data.content.settings.customCss).toEqual("Para copiar")
       })
 
       it("aceita um conteúdo grande, até o teto de 5 MB do corpo", async () => {

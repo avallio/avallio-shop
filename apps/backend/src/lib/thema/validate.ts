@@ -1,13 +1,13 @@
 // Valida e normaliza o conteúdo do tema. É a barreira entre o navegador e a gravação:
 // o que vem do cliente nunca é confiável, então tudo é conferido aqui.
-import { DEFAULT_COPY, RETIRED_SETTINGS, SETTINGS_GROUPS, blockDef, defaultsFor, isValueField, sectionDef } from "./schema";
+import { DEFAULT_COPY, RETIRED_SETTINGS, RETIRED_SETTING_PREFIXES, SETTINGS_GROUPS, blockDef, defaultsFor, isValueField, sectionDef } from "./schema";
 import { TEMPLATE_KEYS } from "./templates";
-import { isSafeImage, isSafeUrl } from "./url";
-import type { ColorScheme, Field, Group, Section, ThemeContent, Value, Values } from "./types";
+import { isLegacyImage, isSafeImage, isSafeLogo, isSafeUrl } from "./url";
+import type { ColorScheme, Field, Group, Menu, MenuItem, Section, ThemeContent, Value, Values } from "./types";
 
 export type ValidationResult = { ok: true; content: ThemeContent } | { ok: false; errors: string[] };
 
-const MAX_JSON = 400_000;
+const MAX_JSON = 5_000_000;
 const MAX_SECTIONS = 40;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -33,6 +33,8 @@ function checkValue(f: Exclude<Field, { kind: "heading" }>, v: unknown, schemeId
     case "select":
       if (typeof v !== "string") return "tem uma opção que não existe";
       if (f.options.some((o) => o.value === v)) return null;
+      // Menu do tema: vazio (nenhum) ou um identificador de menu; a existência é conferida na loja.
+      if (f.dynamic === "menus") return v === "" || ID_RE.test(v) ? null : "tem um menu que não existe";
       // Coleção da loja: o formato do identificador basta aqui; a existência é conferida pelo servidor ao salvar.
       return f.dynamic === "collections" && HANDLE_RE.test(v) ? null : "tem uma opção que não existe";
     case "segmented":
@@ -48,6 +50,8 @@ function checkValue(f: Exclude<Field, { kind: "heading" }>, v: unknown, schemeId
       return typeof v === "string" && schemeIds.includes(v) ? null : "usa um esquema de cores que não existe";
     case "image":
       return typeof v === "string" && isSafeImage(v) ? null : "precisa ser um fundo pronto ou um endereço https";
+    case "logo":
+      return typeof v === "string" && (isSafeLogo(v) || isLegacyImage(v)) ? null : "precisa ser uma imagem .png ou .jpg";
   }
 }
 
@@ -58,7 +62,8 @@ function normalizeValues(fields: Field[], raw: unknown, where: string, schemeIds
     return defaultsFor(fields);
   }
   const known = new Set(fields.filter(isValueField).map((f) => f.id));
-  for (const k of Object.keys(raw)) if (!known.has(k) && !RETIRED_SETTINGS.includes(k)) errors.push(`${where}: o campo "${k}" não existe.`);
+  const retired = (k: string) => RETIRED_SETTINGS.includes(k) || RETIRED_SETTING_PREFIXES.some((p) => k.startsWith(p));
+  for (const k of Object.keys(raw)) if (!known.has(k) && !retired(k)) errors.push(`${where}: o campo "${k}" não existe.`);
   const out: Values = {};
   for (const f of fields) {
     if (!isValueField(f)) continue;
@@ -140,6 +145,60 @@ function normalizeSections(group: Group, raw: unknown, where: string, schemeIds:
 
 function count(list: Section[], type: string): number {
   return list.filter((s) => s.type === type).length;
+}
+
+const MAX_MENUS = 20;
+const MAX_MENU_ITEMS = 30;
+
+/** Menus do tema: nome e páginas de cada um. Tema salvo sem menus começa com nenhum. */
+function normalizeMenus(raw: unknown, errors: string[]): Menu[] {
+  if (raw === undefined) return [];
+  if (!Array.isArray(raw)) {
+    errors.push("Os menus precisam ser uma lista.");
+    return [];
+  }
+  if (raw.length > MAX_MENUS) {
+    errors.push(`Use no máximo ${MAX_MENUS} menus.`);
+    return [];
+  }
+  const out: Menu[] = [];
+  const ids = new Set<string>();
+  for (const [i, m] of raw.entries()) {
+    const where = `Menu #${i + 1}`;
+    if (!isObj(m) || typeof m.id !== "string" || !ID_RE.test(m.id) || typeof m.name !== "string" || m.name.trim() === "" || m.name.length > 40 || CONTROL_RE.test(m.name)) {
+      errors.push(`${where}: identificador ou nome inválido.`);
+      continue;
+    }
+    if (ids.has(m.id)) {
+      errors.push(`${where}: identificador repetido.`);
+      continue;
+    }
+    ids.add(m.id);
+    if (!Array.isArray(m.items) || m.items.length > MAX_MENU_ITEMS) {
+      errors.push(`${where}: as páginas precisam ser uma lista de até ${MAX_MENU_ITEMS}.`);
+      continue;
+    }
+    const items: MenuItem[] = [];
+    for (const [j, it] of m.items.entries()) {
+      if (
+        !isObj(it) ||
+        typeof it.id !== "string" ||
+        !ID_RE.test(it.id) ||
+        typeof it.label !== "string" ||
+        it.label.trim() === "" ||
+        it.label.length > 60 ||
+        CONTROL_RE.test(it.label) ||
+        typeof it.link !== "string" ||
+        !isSafeUrl(it.link)
+      ) {
+        errors.push(`${where}, página #${j + 1}: rótulo ou link inválido.`);
+        continue;
+      }
+      items.push({ id: it.id, label: it.label, link: it.link });
+    }
+    out.push({ id: m.id, name: m.name, items });
+  }
+  return out;
 }
 
 export function validateContent(input: unknown): ValidationResult {
@@ -228,9 +287,11 @@ export function validateContent(input: unknown): ValidationResult {
     }
   }
 
+  const menus = normalizeMenus(input.menus, errors);
+
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
-    content: { version: input.version as number, header, footer, templates, settings, colorSchemes: schemes, copy },
+    content: { version: input.version as number, menus, header, footer, templates, settings, colorSchemes: schemes, copy },
   };
 }

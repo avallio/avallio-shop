@@ -5,14 +5,16 @@ import { wrapSelection } from "../../../../lib/thema/richtext"
 import { IMAGE_PLACEHOLDERS, isValueField } from "../../../../lib/thema/schema"
 import { LINK_SUGGESTIONS } from "../../../../lib/thema/templates"
 import { useStoreCollections } from "./store-collections"
-import type { ColorScheme, Field, Value, Values } from "../../../../lib/thema/types"
+import type { ColorScheme, Field, Menu, Value, Values } from "../../../../lib/thema/types"
 import { isSafeImage, isSafeUrl } from "../../../../lib/thema/url"
+import { ImageUpload } from "../../shared/fields"
 
 type OnChange = (id: string, value: Value, coalesce: boolean) => void
 
 interface Ctx {
   schemes: ColorScheme[]
   onEditSchemes: () => void
+  menus: Menu[]
 }
 
 /** Campo nativo com a mesma cara dos campos do painel. */
@@ -156,14 +158,21 @@ const SelectF = ({
   f,
   value,
   onChange,
+  ctx,
 }: {
   f: Extract<Field, { kind: "select" }>
   value: string
+  ctx: Ctx
   onChange: (v: string) => void
 }) => {
   const id = useId()
   const collections = useStoreCollections()
-  const options = f.dynamic === "collections" ? [...f.options, ...collections.map((c) => ({ value: c.handle, label: c.title }))] : f.options
+  const options =
+    f.dynamic === "collections"
+      ? [...f.options, ...collections.map((c) => ({ value: c.handle, label: c.title }))]
+      : f.dynamic === "menus"
+        ? [{ value: "", label: "Nenhum" }, ...ctx.menus.map((m) => ({ value: m.id, label: m.name }))]
+        : f.options
   return (
     <Row label={f.label} htmlFor={id}>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={clx(nativeControl, "h-8")}>
@@ -299,6 +308,26 @@ const LinkF = ({
     </Row>
   )
 }
+
+/** Logo enviado do computador, com o mesmo upload do checkout. Vazio quando não há logo. */
+const LogoF = ({
+  f,
+  value,
+  onChange,
+}: {
+  f: Extract<Field, { kind: "logo" }>
+  value: string
+  onChange: (v: string, coalesce: boolean) => void
+}) => (
+  <ImageUpload
+    label={f.label}
+    value={value || null}
+    onChange={(v) => onChange(v ?? "", false)}
+    maxBytes={Infinity}
+    compressTo={f.maxSide}
+    hint="Use uma imagem .png ou .jpg. Imagens grandes são reduzidas automaticamente. Sem logo, aparece o nome da loja."
+  />
+)
 
 const ImageF = ({
   f,
@@ -530,7 +559,7 @@ export const FieldList = ({
         case "segmented":
           return <Segmented key={f.id} f={f} value={String(v)} onChange={(x) => set(x)} />
         case "select":
-          return <SelectF key={f.id} f={f} value={String(v)} onChange={(x) => set(x)} />
+          return <SelectF key={f.id} f={f} value={String(v)} onChange={(x) => set(x)} ctx={ctx} />
         case "text":
           return <TextF key={f.id} f={f} value={String(v)} onChange={(x) => set(x, true)} multiline={false} />
         case "textarea":
@@ -541,6 +570,8 @@ export const FieldList = ({
           return <LinkF key={f.id} f={f} value={String(v)} onChange={(x) => set(x, true)} />
         case "image":
           return <ImageF key={f.id} f={f} value={String(v)} onChange={(x, c) => set(x, c)} />
+        case "logo":
+          return <LogoF key={f.id} f={f} value={String(v)} onChange={(x, c) => set(x, c)} />
         case "color":
           return <ColorF key={f.id} f={f} value={String(v)} onChange={(x, c) => set(x, c)} />
         case "colorScheme":

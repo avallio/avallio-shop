@@ -49,6 +49,12 @@ const medusaPaymentsInfo = {
  */
 const ADYEN_PREFIX = "pp_adyen_"
 
+/*
+ * Mercado Pago registers its provider with the ID `pp_mercadopago_{id}`, where `{id}` is the ID set in
+ * `medusa-config.ts`. Its checkout offers cards and Pix.
+ */
+const MERCADOPAGO_PREFIX = "pp_mercadopago_"
+
 const adyenInfo = {
   title: "Card, Apple Pay, or Google Pay",
   icon: <CreditCard />,
@@ -72,6 +78,10 @@ export const getPaymentInfo = (providerId?: string) => {
 
 export const isAdyen = (providerId?: string) => {
   return !!providerId?.startsWith(ADYEN_PREFIX)
+}
+
+export const isMercadoPago = (providerId?: string) => {
+  return !!providerId?.startsWith(MERCADOPAGO_PREFIX)
 }
 
 export const isMedusaPayments = (providerId?: string) => {

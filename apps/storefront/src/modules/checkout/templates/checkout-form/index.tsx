@@ -1,7 +1,7 @@
 "use client"
 
 import { useT } from "@lib/i18n/client"
-import { getPaymentInfo, isAdyen, isManual, isStripeLike } from "@lib/constants"
+import { getPaymentInfo, isAdyen, isManual, isMercadoPago, isStripeLike } from "@lib/constants"
 import {
   initiatePaymentSession,
   setShippingMethod,
@@ -422,7 +422,7 @@ const CheckoutForm = ({ cart, customer, shippingMethods, paymentMethods, setting
           data-testid="cpf-input"
         />
         )}
-        {s.requireCpf && cpf.replace(/D/g, "").length === 11 && !isValidCpf(cpf) && (
+        {s.requireCpf && cpf.replace(/\D/g, "").length === 11 && !isValidCpf(cpf) && (
           <p className="-mt-2 text-[12px] text-[var(--checkout-accent)]">{t("Invalid CPF.")}</p>
         )}
         {s.requirePhone && (
@@ -576,14 +576,14 @@ const CheckoutForm = ({ cart, customer, shippingMethods, paymentMethods, setting
               const info = getPaymentInfo(method.id)
               const selected = paymentId === method.id
               const title =
-                kind === "card" ? t("Credit card") : kind === "pix" ? "Pix" : kind === "boleto" ? "Boleto" : t(info?.title ?? "") || method.id
+                isMercadoPago(method.id) ? "Cartão ou Pix" : kind === "card" ? t("Credit card") : kind === "pix" ? "Pix" : kind === "boleto" ? "Boleto" : t(info?.title ?? "") || method.id
               return (
                 <div key={method.id} className={selected ? "checkout-field flex flex-col overflow-hidden rounded-lg border border-[var(--checkout-accent)] bg-white" : "flex flex-col"}>
                   <OptionCard
                     selected={selected}
                     onSelect={() => choosePayment(method.id)}
                     disabled={settingPayment}
-                    className={selected ? "py-4 rounded-none border-0 ring-0 shadow-none" : "py-4"}
+                    className={selected ? "py-4 !rounded-none !border-0 !ring-0 !shadow-none" : "py-4"}
                     data-testid="payment-option-radio"
                   >
                     <span className="flex items-center gap-2 text-[16px]">

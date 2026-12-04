@@ -20,4 +20,10 @@ if (typeof document !== "undefined") {
   }
 }
 
-export default {}
+import ptBR from "./json/ptBR.json" with { type: "json" }
+
+export default {
+  ptBR: { translation: ptBR },
+  pt: { translation: ptBR },
+  "pt-BR": { translation: ptBR },
+}

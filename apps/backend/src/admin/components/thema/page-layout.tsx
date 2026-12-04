@@ -6,9 +6,9 @@ export type PageTab = { to: string; label: string }
 
 /** Abas do módulo. Todas as telas de gestão ficam dentro do Thema. */
 export const themaTabs: PageTab[] = [
-  { to: "/thema/temas", label: "Temas" },
-  { to: "/thema/preferencias", label: "Preferências" },
-  { to: "/thema/ajuda", label: "Ajuda" },
+  { to: "/temas", label: "Temas" },
+  { to: "/temas/preferencias", label: "Preferências" },
+  { to: "/temas/ajuda", label: "Ajuda" },
 ]
 
 /** Moldura de toda tela do módulo: título, descrição e abas. */

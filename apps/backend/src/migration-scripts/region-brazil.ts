@@ -36,7 +36,7 @@ export default async function regionBrazil({
   });
   const store = stores[0];
 
-  logger.info("Adding BRL and the pt-BR and en-US locales to the store...");
+  logger.info("Adding BRL and the en-US and es-AR locales to the store...");
   await updateStoresWorkflow(container).run({
     input: {
       selector: { id: store.id },
@@ -48,7 +48,7 @@ export default async function regionBrazil({
           })),
           { currency_code: "brl" },
         ],
-        supported_locales: [{ locale_code: "pt-BR" }, { locale_code: "en-US" }],
+        supported_locales: [{ locale_code: "en-US" }, { locale_code: "es-AR" }],
       },
     },
   });

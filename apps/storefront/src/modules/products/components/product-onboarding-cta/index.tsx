@@ -6,7 +6,7 @@ async function ProductOnboardingCta() {
   const t = getT()
   const cookies = await nextCookies()
 
-  const isOnboarding = cookies.get("_medusa_onboarding")?.value === "true"
+  const isOnboarding = cookies.get("_avallio_onboarding")?.value === "true"
 
   if (!isOnboarding) {
     return null

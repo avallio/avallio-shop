@@ -284,7 +284,7 @@ export const pt: Record<string, string> = {
     "Enviamos os dados de confirmação do pedido para",
   "We sent a verification link to": "Enviamos um link de verificação para",
   Weight: "Peso",
-  "Welcome back": "Bem-vindo de volta",
+  "Welcome back": "Seja Bem Vindo",
   "Welcome to our store": "Bem-vindo à nossa loja",
   "You can find frequently asked questions and answers on our customer service page.":
     "Você encontra as perguntas frequentes e suas respostas na nossa página de atendimento.",
@@ -506,4 +506,9 @@ export const pt: Record<string, string> = {
   "WhatsApp/Mobile": "WhatsApp/Celular",
   "Invalid CPF.": "CPF inválido.",
   "Shipping options": "Forma de frete",
+  "Calculate shipping": "Calcular frete",
+  Calculate: "Calcular",
+  "Calculating...": "Calculando...",
+  "Could not calculate shipping.": "Não foi possível calcular o frete.",
+  "No delivery available for this postal code.": "Nenhuma entrega disponível para este CEP.",
 }

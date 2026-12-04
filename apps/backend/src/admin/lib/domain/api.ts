@@ -1,8 +1,8 @@
-import Medusa from "@medusajs/js-sdk"
+import Avallio from "@medusajs/js-sdk"
 
 declare const __BACKEND_URL__: string | undefined
 
-const sdk = new Medusa({
+const sdk = new Avallio({
   baseUrl: __BACKEND_URL__ || "/",
   auth: { type: "session" },
 })

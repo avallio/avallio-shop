@@ -85,7 +85,9 @@ const CheckoutShell = ({
             className={
               s.logoPosition === "center"
                 ? "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                : undefined
+                : s.logoPosition === "right"
+                  ? "ml-auto"
+                  : undefined
             }
             data-testid="store-link"
           >
@@ -106,13 +108,17 @@ const CheckoutShell = ({
             <LocalizedClientLink
               href="/cart"
               aria-label="Voltar ao carrinho"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--checkout-accent)] transition-colors hover:bg-[#f5f5f5]"
+              className={`flex h-10 w-10 items-center justify-center rounded-full text-[var(--checkout-accent)] transition-colors hover:bg-[#f5f5f5]${s.logoPosition === "right" ? " order-first" : ""}`}
               data-testid="back-to-cart-link"
             >
               <ShoppingBag />
             </LocalizedClientLink>
           )}
         </nav>
+        {s.headerBannerDataUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={s.headerBannerDataUrl} alt="" className="block h-auto w-full" data-testid="checkout-header-banner" />
+        )}
       </header>
       )}
 </>

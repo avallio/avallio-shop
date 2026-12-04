@@ -16,6 +16,7 @@ const slider = (id: string, label: string, min: number, max: number, unit: strin
 const checkbox = (id: string, label: string, def: boolean): Field => ({ kind: "checkbox", id, label, default: def });
 const colorScheme = (id: string, label: string, def: string): Field => ({ kind: "colorScheme", id, label, default: def });
 const image = (id: string, label: string, def = "ph:blue"): Field => ({ kind: "image", id, label, default: def });
+const logo = (id: string, label: string, maxSide = 600): Field => ({ kind: "logo", id, label, default: "", maxSide });
 const heading = (id: string, label: string): Field => ({ kind: "heading", id, label });
 const css = (): Field => ({ kind: "css", id: "css", label: "CSS personalizado", default: "", max: 2000 });
 
@@ -29,6 +30,7 @@ export const IMAGE_PLACEHOLDERS: Option[] = opt(
   ["product:2", "Foto do produto 2"],
   ["product:3", "Foto do produto 3"],
   ["product:4", "Foto do produto 4"],
+  ["ph:none", "Sem imagem"],
 );
 
 /** Coleções da própria loja entram por "dynamic": o editor lista as da loja e o servidor confere cada uma ao salvar. */
@@ -37,7 +39,17 @@ export const COLLECTION_FIXED_OPTIONS: Option[] = opt(
   ["all", "Todas as coleções (como a loja original)"],
 );
 
-const ICONS: Option[] = opt(["truck", "Entrega"], ["shield", "Segurança"], ["headset", "Atendimento"], ["return", "Devolução"], ["star", "Destaque"]);
+const ICONS: Option[] = opt(
+  ["truck", "Entrega"],
+  ["shield", "Segurança"],
+  ["headset", "Atendimento"],
+  ["return", "Devolução"],
+  ["star", "Destaque"],
+  ["percent", "Desconto"],
+  ["tag", "Oferta"],
+  ["box", "Pacote"],
+  ["chat", "Conversa"],
+);
 
 /** Campos de aparência que toda seção tem. */
 function appearance(): Field[] {
@@ -73,6 +85,7 @@ export const SECTION_DEFS: SectionDef[] = [
     fixed: true,
     fields: [
       segmented("logoPosition", "Posição do logo", opt(["left", "Esquerda"], ["center", "Centro"]), "center"),
+      logo("logoImage", "Logo da loja"),
       checkbox("search", "Mostrar busca", true),
       checkbox("sticky", "Fixar no topo ao rolar", false),
       ...appearance(),
@@ -113,8 +126,11 @@ export const SECTION_DEFS: SectionDef[] = [
       select("height", "Altura", opt(["small", "Pequena"], ["medium", "Média"], ["large", "Grande"]), "medium"),
       checkbox("useImage", "Usar imagem de fundo", false),
       { ...image("image", "Imagem de fundo"), visibleWhen: { field: "useImage", equals: true } },
+      slider("interval", "Tempo entre imagens do fundo", 3, 12, "s", 6),
       ...appearance(),
     ],
+    blocks: { types: ["bg-slide"], max: 5 },
+    defaultBlocks: [],
   },
   {
     type: "category-list",
@@ -264,6 +280,31 @@ export const SECTION_DEFS: SectionDef[] = [
     defaultBlocks: ["icon-item", "icon-item", "icon-item"],
   },
   {
+    type: "benefit-strip",
+    label: "Faixa de benefícios",
+    description: "Até seis destaques lado a lado, com ícone, título e texto, separados por linhas.",
+    icon: "sparkles",
+    allowedIn: ["template"],
+    fields: [...appearance()],
+    blocks: { types: ["benefit-item"], max: 6 },
+    defaultBlocks: ["benefit-item", "benefit-item", "benefit-item", "benefit-item"],
+  },
+  {
+    type: "category-carousel",
+    label: "Categorias em círculos",
+    description: "Categorias com foto redonda, em uma linha que rola na horizontal, com link para ver todas.",
+    icon: "grid",
+    allowedIn: ["template"],
+    fields: [
+      text("heading", "Título", "Compre por categoria", 60),
+      text("linkLabel", "Texto do link", "Ver todas as categorias", 40),
+      link("linkLink", "Link do texto", "/categories"),
+      ...appearance(),
+    ],
+    blocks: { types: ["category-circle"], max: 12 },
+    defaultBlocks: ["category-circle", "category-circle", "category-circle", "category-circle"],
+  },
+  {
     type: "multicolumn",
     label: "Múltiplas colunas",
     description: "Colunas lado a lado com título e texto.",
@@ -307,8 +348,8 @@ export const SECTION_DEFS: SectionDef[] = [
     allowedIn: ["footer"],
     fixed: true,
     fields: [text("copyright", "Texto de direitos", "© Minha loja. Todos os direitos reservados.", 120), ...appearance()],
-    blocks: { types: ["footer-link"], max: 8 },
-    defaultBlocks: ["footer-link", "footer-link"],
+    blocks: { types: ["footer-menu", "footer-link"], max: 8 },
+    defaultBlocks: ["footer-menu", "footer-menu"],
   },
 ];
 
@@ -316,13 +357,36 @@ export const BLOCK_DEFS: BlockDef[] = [
   { type: "announcement", label: "Aviso", icon: "megaphone", titleField: "text", fields: [text("text", "Texto", "Frete grátis acima de R$ 199", 100), link("link", "Link")] },
   { type: "menu-link", label: "Link do menu", icon: "link", titleField: "label", fields: [text("label", "Texto", "Início", 30), link("link", "Link", "/")] },
   {
+    type: "footer-menu",
+    label: "Menu",
+    icon: "list",
+    titleField: "menu",
+    fields: [{ kind: "select", id: "menu", label: "Menu do tema", options: [], default: "", dynamic: "menus" }],
+  },
+  { type: "bg-slide", label: "Imagem do fundo", icon: "image", titleField: "image", fields: [logo("image", "Imagem", 1600), logo("imageMobile", "Imagem no celular (opcional)", 1200)] },
+  {
+    type: "benefit-item",
+    label: "Benefício",
+    icon: "sparkles",
+    titleField: "title",
+    fields: [select("icon", "Ícone", ICONS, "tag"), text("title", "Título", "5% de desconto", 60), text("text", "Texto", "no pagamento via PIX", 80)],
+  },
+  {
+    type: "category-circle",
+    label: "Categoria",
+    icon: "grid",
+    titleField: "label",
+    fields: [text("label", "Nome", "Categoria", 40), logo("image", "Foto (círculo)", 400), link("link", "Link", "/store")],
+  },
+  {
     type: "slide",
     label: "Slide",
     icon: "image",
     titleField: "heading",
     fields: [
       segmented("mediaType", "Fundo", opt(["image", "Imagem"], ["color", "Cor"]), "image"),
-      { ...image("image", "Imagem"), visibleWhen: { field: "mediaType", equals: "image" } },
+      { ...logo("image", "Imagem", 1600), visibleWhen: { field: "mediaType", equals: "image" } },
+      { ...logo("imageMobile", "Imagem no celular (opcional)", 1200), visibleWhen: { field: "mediaType", equals: "image" } },
       { ...colorScheme("scheme", "Esquema de cores", "escuro"), visibleWhen: { field: "mediaType", equals: "color" } },
       text("eyebrow", "Texto acima do título", "", 40),
       text("heading", "Título", "Novidades da temporada", 80),
@@ -393,11 +457,11 @@ export const BLOCK_DEFS: BlockDef[] = [
   },
 ];
 
-export const SETTINGS_GROUPS: SettingsGroupDef[] = [
+const CORE_SETTINGS_GROUPS: SettingsGroupDef[] = [
   {
     id: "logo",
     label: "Logo e nome",
-    fields: [text("storeName", "Nome da loja", "Minha loja", 40)],
+    fields: [logo("favicon", "Favicon (ícone da aba)", 64)],
   },
   { id: "colors", label: "Cores", fields: [colorScheme("defaultScheme", "Esquema de cores padrão", "claro")] },
   {
@@ -414,6 +478,7 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
     id: "layout",
     label: "Layout de página",
     fields: [
+      select("pageLayout", "Modelo visual", opt(["padrao", "Padrão da loja"], ["vitrine", "Vitrine"]), "padrao"),
       slider("pageWidth", "Largura máxima da página", 960, 1600, "px", 1200, 20),
       slider("sectionGap", "Espaço entre seções", 0, 80, "px", 0),
       slider("cornerRadius", "Cantos arredondados", 0, 24, "px", 8),
@@ -435,18 +500,35 @@ export const SETTINGS_GROUPS: SettingsGroupDef[] = [
       checkbox("discountBadge", "Mostrar selo de desconto (% OFF)", false),
       // 0 desliga. Só ligue com o mesmo número de parcelas sem juros que o pagamento oferece.
       slider("installments", "Parcelas sem juros mostradas", 0, 12, "x", 0),
+      checkbox("pixPrice", "Mostrar preço no Pix", false),
+      slider("pixDiscount", "Desconto no Pix", 1, 30, "%", 5),
+      // Frete grátis aparece só nos produtos com o metadado free_shipping = true.
+      checkbox("freeShipping", "Mostrar frete grátis nos produtos marcados", false),
+      // Fotos de produto são sempre quadradas. Foto fora da proporção é encaixada no quadro, sem cortar.
     ],
   },
   {
     id: "code",
     label: "Código",
     // CSS aplicado à loja inteira. Também dá para editar na tela Código, com mais espaço.
-    fields: [{ kind: "css", id: "customCss", label: "CSS da loja", default: "", max: 5000 }],
+    fields: [{ kind: "css", id: "customCss", label: "CSS", default: "", max: 5000 }],
   },
 ];
 
 /** Campos que saíram do editor porque a loja não os desenha. Temas gravados antes ainda podem tê-los: eles são ignorados. */
-export const RETIRED_SETTINGS = ["logoWidth", "animations", "animationSpeed", "cartType", "cartNote"];
+export const SETTINGS_GROUPS: SettingsGroupDef[] = CORE_SETTINGS_GROUPS;
+
+export const RETIRED_SETTINGS = [
+  "storeName",
+  "logoText",
+  "logoWidth",
+  "animations",
+  "animationSpeed",
+  "cartType",
+  "cartNote",
+];
+/** Campos do modelo Mova, que saiu do editor. Temas gravados antes ainda podem tê-los: os valores são ignorados. */
+export const RETIRED_SETTING_PREFIXES = ["mv"];
 
 export const DEFAULT_COPY: Record<string, string> = {
   addToCart: "Adicionar ao carrinho",

@@ -6,6 +6,7 @@ import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import { SubmitButton } from "@modules/checkout/components/submit-button"
 import Input from "@modules/common/components/input"
+import Image from "next/image"
 import { useActionState } from "react"
 
 type Props = {
@@ -21,7 +22,16 @@ const Login = ({ setCurrentView }: Props) => {
       className="max-w-sm w-full flex flex-col items-center"
       data-testid="login-page"
     >
+      <Image
+        src="/avallio-icon.png"
+        alt="Avallio"
+        width={96}
+        height={96}
+        className="rounded-2xl mb-6"
+        priority
+      />
       <h1 className="text-large-semi uppercase mb-6">{t("Welcome back")}</h1>
+      <p className="text-base-semi text-ui-fg-base mb-2">Avallio Shop</p>
       <p className="text-center text-base-regular text-ui-fg-base mb-8">
         {t("Sign in to access an enhanced shopping experience.")}
       </p>

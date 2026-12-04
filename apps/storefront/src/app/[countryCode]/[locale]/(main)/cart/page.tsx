@@ -26,5 +26,10 @@ export default async function Cart(props: { params: Promise<{ locale: string }> 
 
   const customer = await retrieveCustomer()
 
-  return <CartTemplate cart={cart} customer={customer} />
+  // -mb-14 anula a margem de 56px do rodapé Mova, que ficava sem fundo branco.
+  return (
+    <div className="-mb-14">
+      <CartTemplate cart={cart} customer={customer} />
+    </div>
+  )
 }

@@ -7,8 +7,8 @@ import {
   isLocale,
 } from "@lib/i18n/config"
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
-const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY
+const BACKEND_URL = process.env.NEXT_PUBLIC_AVALLIO_BACKEND_URL
+const PUBLISHABLE_API_KEY = process.env.NEXT_PUBLIC_AVALLIO_PUBLISHABLE_KEY
 const DEFAULT_REGION = process.env.NEXT_PUBLIC_DEFAULT_REGION || "br"
 
 const regionMapCache = {
@@ -61,7 +61,7 @@ async function getRegionMap(cacheId: string) {
         }
       }
     } catch {
-      // Graceful fallback: prevent 504 timeout when Medusa backend is cold or initializing
+      // Graceful fallback: prevent 504 timeout when Avallio backend is cold or initializing
       console.warn("Middleware: backend unreachable or timed out, using fallback region")
     }
   }
@@ -93,7 +93,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const cacheIdCookie = request.cookies.get("_medusa_cache_id")
+  const cacheIdCookie = request.cookies.get("_avallio_cache_id")
   const cacheId = cacheIdCookie?.value || crypto.randomUUID()
 
   const regionMap = await getRegionMap(cacheId)
@@ -107,7 +107,7 @@ export async function middleware(request: NextRequest) {
   const urlLocale = urlHasCountry && isLocale(secondPathSegment) ? secondPathSegment : null
   const locale =
     urlLocale ||
-    getLocaleFromBackendCode(request.cookies.get("_medusa_locale")?.value) ||
+    getLocaleFromBackendCode(request.cookies.get("_avallio_locale")?.value) ||
     getDefaultLocale(country)
 
   if (urlLocale || request.nextUrl.pathname === "/") {
@@ -115,14 +115,14 @@ export async function middleware(request: NextRequest) {
       ? NextResponse.next()
       : NextResponse.rewrite(new URL(`/${country}/${locale}`, request.url))
 
-    if (request.cookies.get("_medusa_locale")?.value !== BACKEND_LOCALES[locale]) {
-      response.cookies.set("_medusa_locale", BACKEND_LOCALES[locale], {
+    if (request.cookies.get("_avallio_locale")?.value !== BACKEND_LOCALES[locale]) {
+      response.cookies.set("_avallio_locale", BACKEND_LOCALES[locale], {
         maxAge: 60 * 60 * 24 * 365,
         sameSite: "strict",
       })
     }
     if (!cacheIdCookie) {
-      response.cookies.set("_medusa_cache_id", cacheId, {
+      response.cookies.set("_avallio_cache_id", cacheId, {
         maxAge: 60 * 60 * 24,
       })
     }
