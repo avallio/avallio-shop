@@ -715,6 +715,20 @@ function renderSection(section: ThemaSection, props: Props) {
     case "featured-collection":
       return <FeaturedCollection key={section.id} section={section} props={props} />
 
+    case "login-intro": {
+      const logoImage = text(s.logoImage)
+      return (
+        <Wrap key={section.id} section={section} global={global} scheme={scheme}>
+          <div className={`mx-auto flex max-w-sm flex-col ${text(s.align) === "left" ? "items-start text-left" : "items-center text-center"}`}>
+            {logoImage ? <img src={logoImage} alt={text(s.subheading)} className="mb-6 h-24 w-24 rounded-2xl object-cover" /> : null}
+            <Title value={text(s.heading)} />
+            <p className="mt-2 font-semibold">{text(s.subheading)}</p>
+            <Paragraphs value={text(s.body)} className="mt-2" />
+          </div>
+        </Wrap>
+      )
+    }
+
     case "rich-text":
       return (
         <Wrap key={section.id} section={section} global={global} scheme={scheme}>

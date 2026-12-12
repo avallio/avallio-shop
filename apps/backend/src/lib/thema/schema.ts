@@ -332,6 +332,21 @@ export const SECTION_DEFS: SectionDef[] = [
     ],
   },
   {
+    type: "login-intro",
+    label: "Topo do login",
+    description: "Logo, título e texto da tela de entrada da conta.",
+    icon: "file",
+    allowedIn: ["template"],
+    fields: [
+      logo("logoImage", "Logo da loja"),
+      text("heading", "Título", "Bem-vindo de volta"),
+      text("subheading", "Nome da loja", "Avallio Shop", 60),
+      textarea("body", "Texto", "Entre para ter uma experiência de compra melhor.", 300),
+      segmented("align", "Alinhamento", opt(["left", "Esquerda"], ["center", "Centro"]), "center"),
+      ...appearance(),
+    ],
+  },
+  {
     type: "main-content",
     label: "Conteúdo principal",
     description: "O conteúdo próprio desta página. Não pode ser removido.",

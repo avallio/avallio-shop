@@ -11,9 +11,10 @@ import { useActionState } from "react"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
+  themed?: boolean
 }
 
-const Login = ({ setCurrentView }: Props) => {
+const Login = ({ setCurrentView, themed = false }: Props) => {
   const t = useT()
   const [message, formAction] = useActionState(login, null)
 
@@ -22,19 +23,23 @@ const Login = ({ setCurrentView }: Props) => {
       className="max-w-sm w-full flex flex-col items-center"
       data-testid="login-page"
     >
-      <Image
-        src="/avallio-icon.png"
-        alt="Avallio"
-        width={96}
-        height={96}
-        className="rounded-2xl mb-6"
-        priority
-      />
-      <h1 className="text-large-semi uppercase mb-6">{t("Welcome back")}</h1>
-      <p className="text-base-semi text-ui-fg-base mb-2">Avallio Shop</p>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        {t("Sign in to access an enhanced shopping experience.")}
-      </p>
+      {!themed && (
+        <>
+          <Image
+            src="/avallio-logo-black.png"
+            alt="Avallio"
+            width={96}
+            height={96}
+            className="rounded-2xl mb-6"
+            priority
+          />
+          <h1 className="text-large-semi uppercase mb-6">{t("Welcome back")}</h1>
+          <p className="text-base-semi mb-2">Avallio Shop</p>
+          <p className="text-center text-base-regular mb-8">
+            {t("Sign in to access an enhanced shopping experience.")}
+          </p>
+        </>
+      )}
       {message?.state === "verification_required" && (
         <div
           className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
@@ -71,7 +76,7 @@ const Login = ({ setCurrentView }: Props) => {
           {t("Sign in")}
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <span className="text-center text-small-regular mt-6">
         {t("Not a member?")}{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}

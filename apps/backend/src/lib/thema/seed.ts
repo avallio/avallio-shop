@@ -130,6 +130,8 @@ export function buildAvallioContent(): ThemeContent {
   for (const t of TEMPLATES) {
     if (t.key === "index") {
       templates.index = [hero, benefits, categories, arrivals, banners, bestSellers, story, reviews, faq, newsletter];
+    } else if (t.key === "login") {
+      templates.login = defaultLoginTemplate();
     } else {
       templates[t.key] = [withSettings(createSection("main-content", id(), id), { heading: t.label })];
     }
@@ -155,6 +157,11 @@ export function buildAvallioContent(): ThemeContent {
     ],
     copy: { ...DEFAULT_COPY },
   };
+}
+
+/** Modelo "Entrar na conta": o topo do login e, abaixo, o formulário. Também usado para temas salvos antes deste modelo existir. */
+export function defaultLoginTemplate(): Section[] {
+  return [createSection("login-intro", "login-intro"), withSettings(createSection("main-content", "login-main"), { heading: "Entrar na conta" })];
 }
 
 export function cloneContent(c: ThemeContent): ThemeContent {

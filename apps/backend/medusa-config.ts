@@ -136,14 +136,11 @@ module.exports = defineConfig({
                   content: ""; position: absolute; left: 0; right: 0; top: -7px;
                   height: 1px; background: var(--border-base, #e4e4e7);
                 }
-                /* Tela de login: o logo padrão vira o logo da Avallio (preto no tema claro, branco no escuro). */
+                /* Tela de login: o logo padrão vira o logo preto da Avallio nos dois temas. */
                 .min-h-dvh svg.rounded-\\[10px\\] { display: none; }
                 .min-h-dvh div:has(> svg.rounded-\\[10px\\]) {
                   width: 100%; height: 100%; border-radius: 10px;
-                  background: url(/static/avallio-logo-light.png) center / cover no-repeat;
-                }
-                html.dark .min-h-dvh div:has(> svg.rounded-\\[10px\\]) {
-                  background-image: url(/static/avallio-logo-dark.png);
+                  background: url(/static/avallio-logo-black.png) center / cover no-repeat;
                 }
                 /* Tela de login em duas colunas (layout Login 03): painel lateral com linhas animadas e o formulário à direita. */
                 @media (min-width: 1024px) {
@@ -156,13 +153,10 @@ module.exports = defineConfig({
                   html.dark .min-h-dvh:has(input[type="password"])::after { background-image: url(/static/avallio-wordmark-white.webp); }
                   .avallio-login-aside {
                     position: relative; grid-column: 1; grid-row: 1; min-height: 100dvh; overflow: hidden;
-                    border-right: 1px solid var(--border-base, #e4e4e7); background: var(--bg-subtle, #f9fafb); color: #71717a;
+                    border-right: 1px solid var(--border-base, #e4e4e7); background: #f4f4f5 url(/static/login-bg-light.webp) left center / cover no-repeat; color: #71717a;
                   }
-                  .avallio-login-aside svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleY(-1); }
-                  .avallio-login-aside::after {
-                    content: ""; position: absolute; inset: 0; pointer-events: none;
-                    background: linear-gradient(to bottom, transparent, transparent, var(--bg-subtle, #f9fafb));
-                  }
+                  html.dark .avallio-login-aside { background: #09090b url(/static/login-bg-dark.webp) left center / cover no-repeat; }
+                  .avallio-login-aside svg, .avallio-login-aside::after { display: none; }
                   .avallio-login-aside path { stroke-dasharray: 0.3 0.7; animation: avallio-path-flow linear infinite; }
                   .avallio-login-verse {
                     position: absolute; left: 2.5rem; right: 2.5rem; top: 2.5rem; z-index: 2; max-width: 26rem;
@@ -176,11 +170,11 @@ module.exports = defineConfig({
                   html.dark .avallio-login-verse { color: #e4e4e7; }
                 }
                 @media (max-width: 1023px) {
-                    .min-h-dvh:has(input[type="password"]) { flex-direction: column; }
+                    .min-h-dvh:has(input[type="password"]) { flex-direction: column; background: #09090b; }
                     .min-h-dvh:has(input[type="password"])::after { display: none; }
                     .avallio-login-aside { order: -1; position: relative; width: 100%; background: transparent; }
                     .avallio-login-aside svg, .avallio-login-aside::after { display: none; }
-                    .avallio-login-verse { position: static; max-width: 22rem; margin: 2rem auto 0; padding: 0 1rem; text-align: center; }
+                    .avallio-login-verse { position: static; max-width: 22rem; margin: 2.5rem 0 0; padding: 0 1.5rem; text-align: left; }
                     .avallio-login-verse small { margin-top: 0.5rem; }
                   }
                 html.dark .avallio-login-aside { color: #a1a1aa; }
@@ -192,9 +186,9 @@ module.exports = defineConfig({
                   .avallio-login-aside path { animation: none; }
                 }
                 /* Menu lateral: o avatar da loja (letra inicial) vira o mesmo logo. */
-                aside .h-6.w-6.rounded-md { background: url(/static/avallio-logo-light.png) center / cover no-repeat; }
+                aside .h-6.w-6.rounded-md { background: url(/static/avallio-logo-black.png) center / cover no-repeat; }
                 aside .h-6.w-6.rounded-md > span { display: none; }
-                html.dark aside .h-6.w-6.rounded-md { background-image: url(/static/avallio-logo-dark.png); }
+                html.dark aside .h-6.w-6.rounded-md { background-image: url(/static/avallio-logo-black.png); }
                 /* Listas com filtro: o botão "Adicionar filtro" fica logo à esquerda da busca. */
                 div.items-start.justify-between:has(#filters_menu_trigger) { justify-content: flex-end; }
                 div.items-start.justify-between:has(#filters_menu_trigger) > div:first-child { width: auto; max-width: none; }

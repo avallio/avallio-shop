@@ -2,6 +2,7 @@
 // o que vem do cliente nunca é confiável, então tudo é conferido aqui.
 import { DEFAULT_COPY, RETIRED_SETTINGS, RETIRED_SETTING_PREFIXES, SETTINGS_GROUPS, blockDef, defaultsFor, isValueField, sectionDef } from "./schema";
 import { TEMPLATE_KEYS } from "./templates";
+import { defaultLoginTemplate } from "./seed";
 import { isLegacyImage, isSafeImage, isSafeLogo, isSafeUrl } from "./url";
 import type { ColorScheme, Field, Group, Menu, MenuItem, Section, ThemeContent, Value, Values } from "./types";
 
@@ -276,6 +277,11 @@ export function validateContent(input: unknown): ValidationResult {
     for (const k of Object.keys(input.templates)) if (!TEMPLATE_KEYS.includes(k)) errors.push(`Modelo de página "${k}" não existe.`);
     for (const key of TEMPLATE_KEYS) {
       if (!(key in input.templates)) {
+        // Temas salvos antes do modelo de login ganham o modelo padrão, para continuarem salvando.
+        if (key === "login") {
+          templates[key] = defaultLoginTemplate();
+          continue;
+        }
         errors.push(`Falta o modelo de página "${key}".`);
         templates[key] = [];
         continue;

@@ -29,6 +29,7 @@ export const TEMPLATES: TemplateDef[] = [
   { key: "gift-card", label: "Cartão-presente" },
   { key: "cart", label: "Carrinho" },
   { key: "checkout", label: "Checkout e contas de cliente" },
+  { key: "login", label: "Entrar na conta" },
   {
     key: "page",
     label: "Páginas",
