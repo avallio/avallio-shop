@@ -172,6 +172,15 @@ class ThemaModuleService extends MedusaService({
     }
   }
 
+  /** Conteúdo de um tema do catálogo, para a miniatura no painel. Não grava nada. */
+  getCatalogContent(id: string) {
+    const build = CATALOG_CONTENT[id]
+    if (!build) {
+      throw new MedusaError(MedusaError.Types.NOT_FOUND, `Tema do catálogo não encontrado: ${id}`)
+    }
+    return { content: build() }
+  }
+
   /** Tema publicado na vitrine. Leitura pública: não expõe configurações da loja nem senha. */
   @InjectManager()
   async getPublishedTheme(@MedusaContext() sharedContext: Context = {}) {

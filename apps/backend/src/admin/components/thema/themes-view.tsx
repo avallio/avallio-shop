@@ -5,7 +5,6 @@ import {
   EllipsisHorizontal,
   Eye,
   Pencil,
-  Photo,
   Plus,
   SquaresPlus,
   Trash,
@@ -135,16 +134,6 @@ const EditLink = ({ theme }: { theme: ThemeMeta }) => (
       Editar tema
     </Link>
   </Button>
-)
-
-const Thumb = ({ name }: { name: string }) => (
-  <div
-    role="img"
-    aria-label={`Pré-visualização do tema ${name} ainda não disponível`}
-    className="bg-ui-bg-component text-ui-fg-muted flex h-[84px] w-[126px] shrink-0 items-center justify-center rounded-lg"
-  >
-    <Photo />
-  </div>
 )
 
 export const ThemesView = () => {
@@ -355,7 +344,9 @@ export const ThemesView = () => {
             {drafts.map((t) => (
               <li key={t.id}>
                 <Container className="flex flex-wrap items-center gap-4 p-3">
-                  <Thumb name={t.name} />
+                  <div className="w-[126px] shrink-0">
+                    <ThemeThumbnail themeId={t.id} name={t.name} height={84} />
+                  </div>
                   <div className="mr-auto min-w-0 flex-1">
                     <Text size="small" weight="plus" className="truncate" title={t.name}>
                       {t.name}
@@ -417,13 +408,7 @@ export const ThemesView = () => {
             {catalog.map((c) => (
               <li key={c.id}>
                 <Container className="flex flex-col gap-y-2 p-3">
-                  <div
-                    role="img"
-                    aria-label={`Pré-visualização do tema ${c.name} ainda não disponível`}
-                    className="bg-ui-bg-component text-ui-fg-muted flex h-[130px] items-center justify-center rounded-lg"
-                  >
-                    <Photo />
-                  </div>
+                  <ThemeThumbnail catalogId={c.id} name={c.name} height={130} />
                   <Text size="small" weight="plus">
                     {c.name}
                   </Text>

@@ -6,10 +6,22 @@ import { LivePreviewFrame } from "./editor/preview/live-preview-frame"
 
 /** Largura de um computador: a vitrine é desenhada nessa largura e depois reduzida para caber no cartão. */
 const DESKTOP_WIDTH = 1280
-const HEIGHT = 220
 
-/** Prévia do tema salvo: a vitrine desenhando o conteúdo gravado, reduzida para caber no cartão. Mesma prévia de "Ver prévia". */
-export const ThemeThumbnail = ({ themeId, name }: { themeId: string; name: string }) => {
+/**
+ * Prévia de um tema: a vitrine desenhando o conteúdo gravado (themeId) ou o do catálogo (catalogId),
+ * reduzida para caber no cartão. Mesma prévia de "Ver prévia".
+ */
+export const ThemeThumbnail = ({
+  themeId,
+  catalogId,
+  name,
+  height = 220,
+}: {
+  themeId?: string
+  catalogId?: string
+  name: string
+  height?: number
+}) => {
   const token = useRef(newPreviewToken())
   const box = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.3)
@@ -33,18 +45,20 @@ export const ThemeThumbnail = ({ themeId, name }: { themeId: string; name: strin
       return
     }
     let cancelled = false
-    themaApi
-      .getContent(themeId)
-      .then(({ content }) => themaApi.savePreview(token.current, content))
+    const content = themeId
+      ? themaApi.getContent(themeId).then((res) => res.content)
+      : themaApi.getCatalogContent(catalogId ?? "").then((res) => res.content)
+    content
+      .then((c) => themaApi.savePreview(token.current, c))
       .then(() => !cancelled && setReady(true))
       .catch(() => !cancelled && setFailed(true))
     return () => {
       cancelled = true
     }
-  }, [themeId])
+  }, [themeId, catalogId])
 
   return (
-    <div ref={box} className="h-[220px] w-full overflow-hidden rounded-lg">
+    <div ref={box} className="w-full overflow-hidden rounded-lg" style={{ height }}>
       {!STOREFRONT_URL || failed ? (
         <div
           role="img"
@@ -59,7 +73,7 @@ export const ThemeThumbnail = ({ themeId, name }: { themeId: string; name: strin
         <div
           aria-label={`Prévia do tema ${name}`}
           className="pointer-events-none origin-top-left"
-          style={{ width: DESKTOP_WIDTH, height: HEIGHT / scale, transform: `scale(${scale})` }}
+          style={{ width: DESKTOP_WIDTH, height: height / scale, transform: `scale(${scale})` }}
         >
           <LivePreviewFrame
             token={token.current}
