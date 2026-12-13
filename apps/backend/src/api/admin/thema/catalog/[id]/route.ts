@@ -10,5 +10,5 @@ export async function GET(
   res: MedusaResponse
 ) {
   const service = req.scope.resolve<ThemaModuleService>(THEMA_MODULE)
-  res.json(service.getCatalogContent(req.params.id))
+  res.json(await service.getCatalogContent(req.params.id))
 }
